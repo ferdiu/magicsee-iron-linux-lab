@@ -1,0 +1,9 @@
+artifacts/images/*
+!artifacts/images/.gitkeep
+artifacts/dtb/*
+!artifacts/dtb/.gitkeep
+*.decoded.dts
+*.log
+*.bak.*
+.DS_Store
+.vscode/

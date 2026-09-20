@@ -1,0 +1,4 @@
+=== SDIO ===
+sdio:c00v0271d0701
+0x0701
+/sys/bus/sdio/drivers/ath10k_sdio

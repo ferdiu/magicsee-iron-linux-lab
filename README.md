@@ -1,0 +1,66 @@
+# Magicsee IRON+ Linux Lab
+
+A reproducible research/bring-up repository for running modern Linux/LibreELEC on the Magicsee IRON+ (Amlogic S912 / Meson GXM, 3 GiB RAM, 32 GiB-class eMMC, Gigabit Ethernet, QCA9377-family Wi-Fi/Bluetooth).
+
+## Current state (2026-09-20)
+
+The exact retail target is historically represented by the CoreELEC Amlogic device tree `gxm_q201_3g_1gbit.dts`. We have successfully booted the **official LibreELEC 12.2.1 AMLGX box image** from microSD using the modern upstream-style `meson-gxm-q201.dtb`, with the internal eMMC left untouched.
+
+Observed on the real IRON+ hardware:
+
+- S912/GXM boots Linux 6.16.0-rc3.
+- 3 GiB-class RAM is exposed (~2.878 GB MemTotal).
+- microSD works.
+- Internal eMMC works and is visible as ~29.1 GiB HS200; it was not modified.
+- HDMI TX + Meson DRM initialize and the Kodi UI boots.
+- USB works.
+- Amlogic IR receiver initializes.
+- QCA9377 SDIO Wi-Fi works and associates to an AP.
+- Ethernet MAC registers, but the generic Q201 DT selects the **Meson GXL Internal PHY/RMII** path, yielding only 10/100 capabilities and no carrier on the IRON+ Gigabit port.
+- Bluetooth does not enumerate an HCI controller because the current generic Q201 DT leaves `uart_A` / `serial@84c0` disabled.
+- QCA9377 firmware loads, but ath10k reports no matching `board-2.bin`; Wi-Fi nevertheless works.
+- Panfrost sees the Mali-T820 but logs missing `mali` regulator / GPU bus faults / shader-tiler-L2 power transition timeouts. GPU is a separate investigation.
+
+## Safety / experiment discipline
+
+1. **Do not write to internal eMMC during initial work.**
+2. Keep the known-good LibreELEC SD card as a recovery baseline.
+3. Make one DT change per experiment where practical.
+4. Record image version, DTB, source commit, boot result and logs.
+5. Do not publish real device MAC addresses, Wi-Fi BSSIDs or serial numbers.
+
+## Reproduce from scratch
+
+On a Linux development host:
+
+```bash
+git clone <this-repository>
+cd magicsee-iron-linux-lab
+./scripts/check-tools.sh
+./scripts/fetch-upstreams.sh
+./scripts/fetch-libreelec.sh
+```
+
+Then use the official LibreELEC AMLGX `box` image for SD-card boot and select the DTB through `uEnv.ini`.
+
+For source-only DT experiments:
+
+```bash
+./scripts/compile-dtb.sh patches/iron-plus-bt-only.dts
+```
+
+The compiler does **not** require a full kernel `defconfig`; it uses the Linux DTS source/includes directly. This avoids the sparse-checkout/Kconfig problem encountered during the first attempt.
+
+## Experiment order
+
+1. `001-modern-q201-baseline` — completed.
+2. BT-only DT — compile, inspect, boot-test.
+3. Ethernet-only DT — compile, inspect, boot-test.
+4. Combined DT.
+5. QCA9377 board-data/calibration.
+6. Mali regulator/OPP/power.
+7. Only much later: eMMC installation, if desired and recoverable.
+
+## Important distinction
+
+The legacy exact IRON+ tree and modern Q201 differ materially. The legacy tree uses an **external RGMII PHY** and board-specific reset/pin information; modern `meson-gxm-q201.dts` describes an **internal RMII PHY**. Therefore a custom modern IRON+ DT is expected to be necessary for Gigabit Ethernet.

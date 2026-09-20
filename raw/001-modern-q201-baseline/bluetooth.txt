@@ -1,0 +1,13 @@
+=== BLUETOOTH ===
+0: phy0: wlan
+        Soft blocked: no
+        Hard blocked: no
+
+No default controller available
+
+=== UART ===
+/dev/ttyAML0 exists and is the debug console.
+No additional ttyAML device was created by the baseline DT.
+
+hci_uart.ko aliases include qcom,qca9377-bt.
+modinfo hci_qca reports no separate module because QCA UART support is part of hci_uart in this build.

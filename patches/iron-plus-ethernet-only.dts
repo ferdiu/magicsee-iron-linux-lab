@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+/dts-v1/;
+
+#include "meson-gxm-q201.dts"
+
+/ {
+    model = "Magicsee IRON+ S912 (experimental Ethernet)";
+    compatible = "magicsee,iron-plus", "amlogic,q201", "amlogic,s912", "amlogic,meson-gxm";
+};
+
+&ethmac {
+    status = "okay";
+    pinctrl-0 = <&eth_pins>;
+    pinctrl-names = "default";
+    phy-handle = <&ironplus_external_phy>;
+    amlogic,tx-delay-ns = <2>;
+    phy-mode = "rgmii";
+};
+
+&external_mdio {
+    ironplus_external_phy: ethernet-phy@0 {
+        reg = <0>;
+        max-speed = <1000>;
+        reset-assert-us = <10000>;
+        reset-deassert-us = <80000>;
+        reset-gpios = <&gpio GPIOZ_14 GPIO_ACTIVE_LOW>;
+    };
+};

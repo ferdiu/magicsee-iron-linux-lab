@@ -1,0 +1,40 @@
+=== SYSTEM ===
+2026-09-20T09:01:20+00:00
+Linux magicsee 6.16.0-rc3 #1 SMP Sat Nov  1 03:37:10 UTC 2025 aarch64 GNU/Linux
+NAME="LibreELEC"
+VERSION="12.2.1"
+ID="libreelec"
+VERSION_ID="12.2"
+PRETTY_NAME="LibreELEC (official): 12.2.1"
+HOME_URL="https://libreelec.tv"
+BUG_REPORT_URL="https://github.com/LibreELEC/LibreELEC.tv"
+BUILD_ID="6209f5a3b067c45fbf527286dd84ee483294b46"
+LIBREELEC_ARCH="AMLGX.aarch64"
+LIBREELEC_BUILD="official"
+LIBREELEC_PROJECT="Amlogic"
+LIBREELEC_DEVICE="AMLGX"
+
+=== BOOT CONFIG ===
+dtb_name=/amlogic/meson-gxm-q201.dtb
+bootargs=boot=UUID=[REDACTED] disk=UUID=[REDACTED] quiet systemd.debug_shell=ttyAML0 console=ttyAML0,115200n8 console=tty0
+
+=== DEVICE TREE ID ===
+MODEL:
+Amlogic Meson GXM (S912) Q201 Development Board
+COMPATIBLE:
+amlogic,q201
+amlogic,s912
+amlogic,meson-gxm
+
+=== MEMORY ===
+MemTotal: 2878340 kB
+MemAvailable: 2557700 kB
+CmaTotal: 917504 kB
+CmaFree: 872364 kB
+
+=== STORAGE ===
+SD: mmcblk0 / SR64G / ~59.5 GiB
+EMMC: mmcblk1 / BWBD3R / ~29.1 GiB / HS200
+
+=== NETWORK ===
+eth0 and wlan0 present; wlan0 has a DHCP IPv4 address at time of capture (redacted).

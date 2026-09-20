@@ -1,0 +1,41 @@
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x410fd034]
+[    0.000000] Machine model: Amlogic Meson GXM (S912) Q201 Development Board
+[    0.143465] soc soc0: Amlogic Meson GXM (S912) Revision 22:a (82:2) Detected
+[    0.145975] c81004c0.serial: ttyAML0 at MMIO 0xc81004c0 (irq = 14, base_baud = 1500000) is a meson_uart
+[    0.192559] meson-gx-mmc d0072000.mmc: Got CD GPIO
+[    0.192652] meson-gx-mmc d0070000.mmc: allocated mmc-pwrseq
+[    0.192864] meson-gx-mmc d0074000.mmc: allocated mmc-pwrseq
+[    0.236961] meson-drm d0100000.vpu: Queued 2 outputs on vpu
+[    0.264456] meson-dw-hdmi c883a000.hdmi-tx: Detected HDMI TX controller v2.01a with HDCP (meson_dw_hdmi_phy)
+[    0.265591] meson-drm d0100000.vpu: bound c883a000.hdmi-tx (ops meson_dw_hdmi_ops)
+[    0.266314] [drm] Initialized meson 1.0.0 for d0100000.vpu on minor 0
+[    0.267984] mmc0: new high speed SDXC card at address aaaa
+[    0.268858] mmcblk0: mmc0:aaaa SR64G 59.5 GiB
+[    0.281985] mmc2: new UHS-I speed SDR104 SDIO card at address 0001
+[    0.319414] mmc1: new HS200 MMC card at address 0001
+[    0.320244] mmcblk1: mmc1:0001 BWBD3R 29.1 GiB
+[    0.327849] mmcblk1rpmb: mmc1:0001 BWBD3R 4.00 MiB, chardev (242:0)
+[    0.867497] meson-drm d0100000.vpu: [drm] fb0: mesondrmfb frame buffer device
+[    0.868926] meson8b-dwmac c9410000.ethernet: IRQ eth_wake_irq not found
+[    0.869872] meson8b-dwmac c9410000.ethernet: User ID: 0x11, Synopsys ID: 0x37
+[    0.869896] meson8b-dwmac c9410000.ethernet:         DWMAC1000
+[    0.872376] dwc3-meson-g12a d0078080.usb: USB2 ports: 3
+[    0.872403] dwc3-meson-g12a d0078080.usb: USB3 ports: 0
+[    0.892096] xhci-hcd xhci-hcd.2.auto: new USB bus registered, assigned bus number 1
+[    9.021135] rc rc0: lirc_dev: driver meson-ir registered at minor = 0, raw IR receiver, no transmitter
+[    9.055710] meson-vrtc c81000a8.rtc: setting system clock to 2025-06-26T08:44:18 UTC (1750927458)
+[    9.259792] panfrost d00c0000.gpu: error -ENODEV: _opp_set_regulators: no regulator (mali) found
+[    9.261862] panfrost d00c0000.gpu: mali-t820 id 0x820 major 0x1 minor 0x0 status 0x0
+[    9.268552] [drm] Initialized panfrost 1.3.0 for d00c0000.gpu on minor 1
+[    9.397434] meson8b-dwmac c9410000.ethernet eth0: Register MEM_TYPE_PAGE_POOL RxQ-0
+[    9.462400] meson8b-dwmac c9410000.ethernet eth0: PHY [mdio_mux-0.1:08] driver [Meson GXL Internal PHY] (irq=32)
+[    9.471620] meson8b-dwmac c9410000.ethernet eth0: configuring for phy/rmii link mode
+[    9.688065] ath10k_sdio mmc2:0001:1: qca9377 hw1.1 sdio target 0x05020001 chip_id 0x00000000 sub 0000:0000
+[    9.688653] ath10k_sdio mmc2:0001:1: firmware ver WLAN.TF.1.1.1-00061-QCATFSWPZ-1 api 5 features ignore-otp crc32 7746e551
+[    9.866603] ath10k_sdio mmc2:0001:1: failed to fetch board data for bus=sdio,vendor=0271,device=0701,subsystem-vendor=0000,subsystem-device=0000 from ath10k/QCA9377/hw1.0/board-2.bin
+[   11.155200] Bluetooth: Core ver 2.22
+[   11.254691] ath10k_sdio mmc2:0001:1: htt-ver 3.32 wmi-op 4 htt-op 3 cal otp max-sta 32 raw 0 hwcrypto 1
+[   16.250480] panfrost d00c0000.gpu: GPU Fault 0x00140348 (JOB_BUS_FAULT) at 0x000000003d450000
+[   16.315052] panfrost d00c0000.gpu: shader power transition timeout
+[   16.317078] panfrost d00c0000.gpu: tiler power transition timeout
+[   16.319091] panfrost d00c0000.gpu: l2 power transition timeout

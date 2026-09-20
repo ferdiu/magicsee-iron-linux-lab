@@ -1,0 +1,73 @@
+The following is the captured key-section summary from the live decompiled DT.
+
+=== ROOT / WIFI32K ===
+model = "Amlogic Meson GXM (S912) Q201 Development Board"
+compatible = "amlogic,q201", "amlogic,s912", "amlogic,meson-gxm"
+wifi32k {
+    clock-frequency = <0x8000>;
+    compatible = "pwm-clock";
+    pwms = <&pwm_ao_ab 0x00 0x7736 0x00>;
+}
+
+=== SDIO ===
+mmc@70000 {
+    vqmmc-supply = <&vddio_boot>;
+    bus-width = <4>;
+    non-removable;
+    keep-power-in-suspend;
+    compatible = "amlogic,meson-gx-mmc", "amlogic,meson-gxbb-mmc";
+    mmc-pwrseq = <&sdio_pwrseq>;
+    status = "okay";
+    max-frequency = <0x5f5e100>;
+    sd-uhs-sdr104;
+    wifi@1 { reg = <1>; };
+}
+
+=== SDIO POWER SEQUENCE ===
+sdio-pwrseq {
+    clock-names = "ext_clock";
+    clocks = <&wifi32k>;
+    reset-gpios = <&gpio GPIOX_? 0x01>;  /* phandle decoded in live tree; numeric raw dump was 0x55 */
+    compatible = "mmc-pwrseq-simple";
+}
+
+=== AO UART ===
+serial@4c0 {
+    status = "okay";
+    compatible = "amlogic,meson-gx-uart", "amlogic,meson-ao-uart";
+}
+
+=== MAIN UART A ===
+serial@84c0 {
+    compatible = "amlogic,meson-gx-uart";
+    status = "disabled";
+    reg = <0x00 0x84c0 0x00 0x18>;
+}
+
+=== ETHERNET MAC ===
+ethernet@c9410000 {
+    phy-mode = "rmii";
+    compatible = "amlogic,meson-gxbb-dwmac", "snps,dwmac-3.70a", "snps,dwmac";
+    status = "okay";
+    phy-handle = <internal_phy>;
+    reg = <0x00 0xc9410000 0x00 0x10000 0x00 0xc8834540 0x00 0x04>;
+}
+
+=== INTERNAL PHY ===
+mdio mux contains:
+    ethernet-phy@8 {
+        compatible = "ethernet-phy-id0181.4400";
+        reg = <8>;
+        max-speed = <100>;
+    };
+
+=== PINCTRL ===
+eth_c uses groups:
+eth_mdio, eth_mdc, eth_clk_rx_clk, eth_rx_dv, eth_rxd0..3,
+eth_rgmii_tx_clk, eth_tx_en, eth_txd0..3
+
+uart_a_cts_rts uses groups:
+uart_cts_a, uart_rts_a
+
+=== HDMI ===
+meson-dw-hdmi controller at c883a000; DRM initialized and framebuffer appeared.

@@ -1,0 +1,12 @@
+=== DRIVER INFO ===
+ath10k_sdio:
+  filename: /lib/modules/6.16.0-rc3/kernel/drivers/net/wireless/ath/ath10k/ath10k_sdio.ko
+  alias: sdio:c*v0271d0701*
+  intree: Y
+bluetooth:
+  filename: /lib/modules/6.16.0-rc3/kernel/net/bluetooth/bluetooth.ko
+hci_uart:
+  filename: /lib/modules/6.16.0-rc3/kernel/drivers/bluetooth/hci_uart.ko
+  alias includes of:N*T*Cqcom,qca9377-bt
+ dwmac-meson8b:
+  built-in, DWMAC glue layer

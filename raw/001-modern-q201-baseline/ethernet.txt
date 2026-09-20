@@ -1,0 +1,15 @@
+=== ETH DEVICES ===
+eth0 -> meson8b-dwmac; phydev -> mdio_mux-0.1:08
+operstate: down
+carrier: 0
+
+=== ETHTOOL ===
+Supported ports: TP MII
+Supported link modes: 10baseT/Half 10baseT/Full 100baseT/Half 100baseT/Full
+Transceiver: internal
+PHYAD: 8
+Link detected: no
+
+=== DMESG ===
+PHY driver: Meson GXL Internal PHY
+configuring for phy/rmii link mode
