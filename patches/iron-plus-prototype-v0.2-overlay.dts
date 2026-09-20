@@ -2,6 +2,9 @@
 /dts-v1/;
 /plugin/;
 
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/gpio/meson-gxl-gpio.h>
+
 /*
  * Magicsee IRON+ S912 / 3 GiB / 1 Gbit
  * Single-deploy experimental overlay for the official LibreELEC 12.2.1
@@ -14,16 +17,16 @@
  *
  * Evidence-backed changes:
  *   - QCA9377 BT on UART A, GPIOX_17, 32.768 kHz LPO, 2 Mbps, RTS/CTS
- *   - WLAN SDIO power/reset moved to historical IRON+ GPIOX_6
+ *   - WLAN SDIO power/reset is preserved from the known-good base (GPIOX_6)
  *   - external RGMII Gigabit PHY, PHY reset GPIOZ_14
  *   - 950 mV software-modelled Mali supply for the existing GXM OPP table
  *
- * GPIO numeric values are those used by the live GXM/Q201 DT:
- *   GPIOX_6  = 74
- *   GPIOX_17 = 85
- *   GPIOZ_14 = 14
- *   GPIO flags: active-high = 0, active-low = 1
+ * GPIOs are expressed symbolically using the upstream Meson GXL bindings.
+ * This is important: GXL GPIOX_6 is global GPIO number 85 and GPIOX_17 is 96;
+ * hard-coding the wrong offsets can accidentally reuse the Wi-Fi reset GPIO.
  */
+
+/ {
 
 fragment@0 {
 	target-path = "/";
@@ -44,14 +47,6 @@ fragment@0 {
 };
 
 fragment@1 {
-	target = <&sdio_pwrseq>;
-	__overlay__ {
-		/* Historical IRON+ Q201 tree: WLAN power/enable is GPIOX_6. */
-		reset-gpios = <&gpio 74 1>;
-	};
-};
-
-fragment@2 {
 	target = <&ethmac>;
 	__overlay__ {
 		status = "okay";
@@ -63,7 +58,7 @@ fragment@2 {
 	};
 };
 
-fragment@3 {
+fragment@2 {
 	target = <&external_mdio>;
 	__overlay__ {
 		ironplus_external_phy: ethernet-phy@0 {
@@ -73,12 +68,12 @@ fragment@3 {
 			reset-assert-us = <10000>;
 			reset-deassert-us = <80000>;
 			/* Historical IRON+ tree uses GPIOZ_14 for PHY reset. */
-			reset-gpios = <&gpio 14 1>;
+			reset-gpios = <&gpio GPIOZ_14 GPIO_ACTIVE_LOW>;
 		};
 	};
 };
 
-fragment@4 {
+fragment@3 {
 	target = <&uart_A>;
 	__overlay__ {
 		status = "okay";
@@ -88,7 +83,7 @@ fragment@4 {
 
 		bluetooth {
 			compatible = "qcom,qca9377-bt";
-			enable-gpios = <&gpio 85 0>;
+			enable-gpios = <&gpio GPIOX_17 GPIO_ACTIVE_HIGH>;
 			max-speed = <2000000>;
 			clocks = <&wifi32k>;
 			clock-names = "lpo";
@@ -96,7 +91,7 @@ fragment@4 {
 	};
 };
 
-fragment@5 {
+fragment@4 {
 	target = <&mali>;
 	__overlay__ {
 		mali-supply = <&vdd_mali_stub>;
@@ -104,9 +99,10 @@ fragment@5 {
 };
 
 /* Preserve the observed physical IRON+ 3 GiB memory exposure. */
-fragment@6 {
+fragment@5 {
 	target-path = "/memory@0";
 	__overlay__ {
 		reg = <0x0 0x0 0x0 0xb8000000>;
 	};
+};
 };

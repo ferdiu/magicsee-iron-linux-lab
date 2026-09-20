@@ -8,12 +8,25 @@ command -v dtc >/dev/null || { echo "ERROR: dtc is required" >&2; exit 1; }
 command -v fdtoverlay >/dev/null || { echo "ERROR: fdtoverlay is required" >&2; exit 1; }
 command -v cpp >/dev/null || { echo "ERROR: cpp is required" >&2; exit 1; }
 
-# No full Linux kernel checkout is required for v0.2: the overlay only uses
-# labels exported by the already-built Q201 base DTB.
+# The overlay uses the upstream Meson GXL GPIO binding headers. No kernel
+# configuration or kernel build is required; we only need the source headers.
+SRC=""
+for candidate in \
+  "$ROOT/upstream/linux-source" \
+  "$ROOT/artifacts/source-snapshots/linux-source"; do
+  if [ -f "$candidate/include/dt-bindings/gpio/meson-gxl-gpio.h" ]; then
+    SRC="$candidate"
+    break
+  fi
+done
+: "${SRC:?ERROR: Linux DTS source tree with include/dt-bindings is required. Run ./scripts/fetch-upstreams.sh first.}"
+
 PRE="$OUTDIR/iron-plus-prototype-v0.2-overlay.pre.dts"
 DTBO="$OUTDIR/iron-plus-prototype-v0.2-overlay.dtbo"
 
 cpp -nostdinc -undef -D__DTS__ -x assembler-with-cpp \
+  -I "$SRC/include" \
+  -I "$SRC/include/dt-bindings" \
   -I "$ROOT/patches" \
   "$OVERLAY" > "$PRE"
 

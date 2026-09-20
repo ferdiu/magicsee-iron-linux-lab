@@ -19,7 +19,7 @@ check() {
 
 check 'model' 'Magicsee IRON\\+' 
 check 'BT compatible' 'qcom,qca9377-bt'
-check 'BT enable GPIO' 'enable-gpios = <.*85.*0>'
+check 'BT enable GPIOX_17' 'enable-gpios = <.*96.*0>'
 check 'BT 2 Mbps' 'max-speed = <0x1e8480>|max-speed = <2000000>'
 check 'BT LPO clock' 'clocks = <.*wifi32k'
 check 'Ethernet RGMII' 'phy-mode = "rgmii"'

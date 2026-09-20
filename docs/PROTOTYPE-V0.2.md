@@ -13,9 +13,9 @@ This avoids maintaining a second complete board DTS for the deployment path and 
 
 ### Wi-Fi / SDIO
 
-The live generic Q201 configuration uses GPIOX_17 for `sdio-pwrseq` reset. The historical IRON+ Q201 tree uses GPIOX_6 as the WLAN power/enable line and GPIOX_17 for Bluetooth. v0.2 changes the modern SDIO reset to GPIOX_6 and leaves the proven `ath10k_sdio` controller/IRQ path intact.
+The live generic Q201 configuration already uses GPIOX_6 for `sdio-pwrseq` reset, matching the historical IRON+ WLAN power line. The prototype therefore leaves the proven SDIO/Wi-Fi path unchanged and uses the separate historical GPIOX_17 line for Bluetooth.
 
-This is necessary to avoid driving the same physical GPIO from both Wi-Fi and Bluetooth. Wi-Fi calibration/`board-2.bin` remains unchanged because Wi-Fi is already functional.
+The base already has the correct Wi-Fi power/reset GPIO, so it is left unchanged. Wi-Fi calibration/`board-2.bin` remains unchanged because Wi-Fi is already functional.
 
 ### Bluetooth
 
@@ -36,6 +36,15 @@ The existing GXM OPP table is already 950 mV across its listed frequencies. The 
 ### Memory
 
 Reasserts the observed physical IRON+ 3 GiB memory range `0xb8000000` so the overlay does not depend on any future change to the base DT's memory node.
+
+## Correction discovered before hardware deployment
+
+The first v0.2 overlay draft had two implementation errors discovered from the real live DT:
+
+1. Overlay fragments must be children of the root node. The draft placed `fragment@N` at the DTS top level, which caused the `dtc` syntax error at line 28.
+2. Hard-coded GPIO offsets were wrong for Meson GXL. In the live DT, GPIOX_6 is global GPIO 85 (`0x55`) and GPIOX_17 is global GPIO 96. The known-good base already uses GPIOX_6 for SDIO power/reset, so the corrected v0.2 overlay leaves SDIO unchanged and gives Bluetooth the separate GPIOX_17 line.
+
+The corrected source uses symbolic GXL GPIO bindings instead of hard-coded offsets. The verification script therefore expects the decompiled BT GPIO value `96`, which is upstream GXL `GPIOX_17`.
 
 ## Deployment
 

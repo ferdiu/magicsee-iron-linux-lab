@@ -21,6 +21,10 @@ Observed on the real IRON+ hardware:
 - QCA9377 firmware loads, but ath10k reports no matching `board-2.bin`; Wi-Fi nevertheless works.
 - Panfrost sees the Mali-T820 but logs missing `mali` regulator / GPU bus faults / shader-tiler-L2 power transition timeouts. GPU is a separate investigation.
 
+## Current prototype warning
+
+The first v0.2 overlay draft is **superseded**. It had a DTS overlay-root syntax error and incorrect hard-coded Meson GXL GPIO offsets. Use the corrected file after pulling the latest repository commit.
+
 ## Safety / experiment discipline
 
 1. **Do not write to internal eMMC during initial work.**
