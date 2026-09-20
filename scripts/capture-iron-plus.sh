@@ -12,7 +12,8 @@ mkdir -p "$OUT"
   echo '=== memory ==='; free -h; grep -E 'MemTotal|MemAvailable|CmaTotal|CmaFree' /proc/meminfo || true
   echo '=== block ==='; lsblk -o NAME,SIZE,TYPE,FSTYPE,LABEL,MOUNTPOINTS 2>/dev/null || true
   echo '=== network ==='; ip -br link; ip -br addr
-  echo '=== firmware paths ==='; find /lib/firmware/ath10k/QCA9377 -maxdepth 2 -type f -o -type l 2>/dev/null || true
+  echo '=== firmware paths ==='; find /lib/firmware/ath10k/QCA9377 -maxdepth 2 \
+      \( -type f -o -type l \) -print 2>/dev/null || true
 } > "$OUT/system.txt"
 lsmod > "$OUT/modules.txt" 2>&1 || true
 dmesg > "$OUT/dmesg.txt"
