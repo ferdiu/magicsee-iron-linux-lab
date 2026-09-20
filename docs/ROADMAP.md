@@ -79,8 +79,15 @@ For DTB-only experimentation we do **not** need `make defconfig`. A prior attemp
 
 ## Known issues (non-blocking, not part of GPU/board-bring-up scope)
 
-- [ ] `meson-vdec`/`videobuf2`: on stream stop/seek, `c8820000.video-codec`
-      logs "Couldn't find ref. frame" and `__vb2_queue_cancel` warns that
-      `stop_streaming` left decoder buffers in an active state. Observed
-      during normal `VideoPlayer` playback in experiment 007. Decoder-path
-      bug, unrelated to Panfrost/GPU; needs its own investigation.
+- [x] `meson-vdec`/`videobuf2`: on stream stop/seek, `c8820000.video-codec`
+      logs "Couldn't find ref. frame" / "Buffer N done but can't match
+      offset", and `__vb2_queue_cancel` warns that `stop_streaming` left
+      decoder buffers in an active state. **User-visible impact confirmed:**
+      seeking causes green block corruption or a fully black frame (audio
+      unaffected). Root-caused to a known upstream `meson-vdec`
+      STREAMON/STREAMOFF session-lifecycle race; an in-flight fix series
+      exists but was reported by a LibreELEC/Amlogic kernel contributor to
+      regress seeking into a full hang, so it must **not** be backported at
+      this time. Decoder-path bug, unrelated to Panfrost/GPU; not fixable
+      from this board's DT. Full detail and source link in
+      `experiments/007-gpu-confirmed.md`.

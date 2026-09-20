@@ -161,6 +161,14 @@ for it on GXM/T820 (unlike G12A/G52, which get an IOMMU shareability quirk
 in the Panfrost driver — GXM does not). See `experiments/007-gpu-confirmed.md`
 for the full verification and research trail.
 
+**Separate, non-GPU issue confirmed:** seeking in a video produces green
+block corruption or a black frame (audio unaffected). Root cause is a known
+upstream `meson-vdec` STREAMON/STREAMOFF session-lifecycle race (see
+`docs/ROADMAP.md` "Known issues" and `experiments/007-gpu-confirmed.md`).
+An in-flight upstream fix series exists but was reported to regress seeking
+into a full hang on similar hardware, so it is intentionally not adopted
+here. Not a DT/board issue.
+
 ## Other confirmed working functions
 
 - S912/GXM CPU detection

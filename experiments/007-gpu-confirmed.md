@@ -107,3 +107,50 @@ videobuf2_common: driver bug: stop_streaming operation is leaving buffer N in ac
 This occurs on stream stop/seek and leaves decoder buffers in an active
 state. It is tracked separately in `docs/ROADMAP.md` and is not part of the
 GPU bring-up scope.
+
+### Update 2026-09-20 — seek corruption confirmed and root-caused upstream
+
+User-visible impact confirmed: seeking back and forth in a video produces
+green block corruption or a fully black frame (audio continues playing
+throughout, confirming only the video pipeline is affected). This lines up
+exactly with the `Buffer N done but can't match offset` / `Couldn't find
+ref. frame` / `__vb2_queue_cancel` "leaving buffer N in active state"
+messages already logged above — a seek issues `STREAMOFF` then `STREAMON`
+on the V4L2 decode queue, and the staging `meson-vdec` driver's session/
+buffer bookkeeping does not survive that cycle cleanly.
+
+Upstream confirmation: an in-flight kernel patch series, **"[PATCH v7
+00/19] media: meson: vdec: Fix lifecycles, race conditions, and stability
+bugs"** (Anand Moon, posted 2026-07-13, `linux-arm-kernel` mailing list),
+targets this exact bug class. Patch 2/19, "Fix STREAMON / STREAMOFF race
+conditions and session teardown," describes "unsafe state transitions and
+race conditions when handling concurrent STREAMON/STREAMOFF calls" with
+"[g]lobal context pointers... updated outside proper lock boundaries,
+allowing parallel threads to corrupt hardware state under load" — i.e. the
+same mechanism implicated here. Source (mailing-list archive mirror, not
+the canonical lore.kernel.org copy — none was found in searching):
+<https://ratatoskr.run/linux-arm-kernel/2026/07/17251281/t>
+
+**Do not backport this series.** As of the same thread, Christian Hewitt
+(Amlogic/LibreELEC kernel contributor) tested the full v7 series on a
+GXBB/S905 board (same driver family) and reported a regression, not a fix:
+without the series, H.264 played and sought correctly; H.265 played with
+minor seek artifacts. With the series applied, H.264 seeking hung the
+player entirely with no logged errors, and H.265 produced a black screen
+and hang. The series is unmerged, still under active review, and trades a
+visible-but-recoverable bug for a harder failure mode. It should not be
+applied to a shipping image at this time.
+
+**Conclusion:** this is a genuine, externally-tracked bug in the staging
+`meson-vdec` driver's STREAMON/STREAMOFF session lifecycle, not something
+introduced by or fixable from this board's DT/overlay. No kernel patch is
+currently safe to adopt. Recommended path for now:
+- Track as a known, upstream, non-board-specific limitation.
+- Do not modify the kernel/driver for this issue in this repo.
+- If seek smoothness is required, the only safe lever without patching the
+  kernel is a userspace one: check whether Kodi/ffmpeg can be pointed at
+  software H.264/H.265 decoding instead of `h264_v4l2m2m`/`meson-vdec` as a
+  workaround (higher CPU use, avoids the buggy hardware-decode session
+  teardown path entirely).
+- Revisit if/when a later revision of the patch series (v8+) is reported
+  by the community (e.g. Christian Hewitt) to no longer regress seeking.
