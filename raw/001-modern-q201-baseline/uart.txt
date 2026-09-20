@@ -1,0 +1,15 @@
+=== UART DEVICES ===
+/dev/ttyAML0 only
+
+=== KERNEL ===
+c81004c0.serial: ttyAML0 at MMIO 0xc81004c0 (irq = 14, base_baud = 1500000) is a meson_uart
+printk: legacy console [ttyAML0] enabled
+
+=== HCI ===
+Bluetooth core registered; no HCI controller present
+
+=== hci_uart ===
+hci_uart.ko exists and exposes aliases including qcom,qca9377-bt
+
+=== hci_qca ===
+No separate hci_qca.ko file; QCA protocol support is built into hci_uart in this kernel build.

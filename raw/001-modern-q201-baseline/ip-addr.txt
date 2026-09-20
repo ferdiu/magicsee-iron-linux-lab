@@ -1,0 +1,5 @@
+=== ip addr (MAC addresses intentionally redacted) ===
+1: lo: <LOOPBACK,UP,LOWER_UP>
+2: eth0: <NO-CARRIER,BROADCAST,MULTICAST,UP>
+4: wlan0: <BROADCAST,MULTICAST,UP,LOWER_UP>
+    inet 10.20.1.132/23 scope global wlan0

@@ -1,0 +1,8 @@
+The user decompiled the prototype DTB with scripts/inspect-dtb.sh and observed these warnings:
+
+- unit_address_vs_reg on /soc/bus@c8100000/pinctrl@14
+- unit_address_vs_reg on /soc/bus@c8834000/pinctrl@4b0
+- simple_bus_reg missing reg/ranges on the same pinctrl nodes
+- gpios_property: /__symbols__ property size invalid
+
+The DTB decompilation nevertheless completed and produced a DTS. These warnings are treated as decompile/textual-reconstruction warnings until an actual runtime failure demonstrates otherwise.

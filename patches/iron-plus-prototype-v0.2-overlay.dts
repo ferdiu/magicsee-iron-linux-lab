@@ -67,8 +67,7 @@ fragment@3 {
 	target = <&external_mdio>;
 	__overlay__ {
 		ironplus_external_phy: ethernet-phy@0 {
-			/* Keep PHY identity generic until we read the real MDIO ID. */
-			compatible = "ethernet-phy-ieee802.3-c22";
+			/* Let the kernel identify the PHY from its MDIO ID. */
 			reg = <0>;
 			max-speed = <1000>;
 			reset-assert-us = <10000>;
