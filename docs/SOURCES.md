@@ -48,3 +48,9 @@ The research identified the radio as QCA9377-family. The live system independent
 - Recent S912 community observation:
   https://forum.armbian.com/profile/210159-dreamlayers/
   Reports that a dummy Mali regulator removes only the missing-regulator message while power-transition timeout faults can remain; this is why GPU v0.1 is explicitly a bring-up probe rather than a claimed final fix.
+
+## v0.2 deployment rationale
+
+- Current QCA9377 Bluetooth binding: https://mjmwired.net/kernel/Documentation/devicetree/bindings/net/bluetooth/qcom,qca9377-bt.yaml
+- Current Amlogic QCA9377/UART example: https://raw.githubusercontent.com/torvalds/linux/master/arch/arm64/boot/dts/amlogic/meson-gxl-s905d-sml5442tw.dts
+- Current upstream GXM Q200 external RGMII example: https://github.com/torvalds/linux/blob/master/arch/arm64/boot/dts/amlogic/meson-gxm-q200.dts

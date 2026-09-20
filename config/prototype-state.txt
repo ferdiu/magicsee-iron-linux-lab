@@ -1,1 +1,5 @@
-2026-09-20 combined prototype v0.1 created from mainline-style GXM/Q201 base; see docs/PROTOTYPE-V0.1.md
+2026-09-20
+Baseline: LibreELEC 12.2.1 AMLGX box + meson-gxm-q201.dtb, booted on physical Magicsee IRON+
+v0.2: combined single-deploy overlay prepared, not yet hardware-tested.
+Outstanding target hardware: WiFi (preserve), Bluetooth, external RGMII Gigabit Ethernet, Mali-T820/Panfrost.
+Deployment remains SD-only; eMMC untouched.

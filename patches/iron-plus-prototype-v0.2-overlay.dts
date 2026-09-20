@@ -1,0 +1,113 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+/dts-v1/;
+/plugin/;
+
+/*
+ * Magicsee IRON+ S912 / 3 GiB / 1 Gbit
+ * Single-deploy experimental overlay for the official LibreELEC 12.2.1
+ * meson-gxm-q201.dtb.
+ *
+ * This is deliberately an overlay rather than a fresh full-board DTS:
+ * the base DTB is the exact one already proven to boot the physical box.
+ * fdtoverlay produces a normal final DTB before we put it on the SD card.
+ * No runtime overlay loading is required.
+ *
+ * Evidence-backed changes:
+ *   - QCA9377 BT on UART A, GPIOX_17, 32.768 kHz LPO, 2 Mbps, RTS/CTS
+ *   - WLAN SDIO power/reset moved to historical IRON+ GPIOX_6
+ *   - external RGMII Gigabit PHY, PHY reset GPIOZ_14
+ *   - 950 mV software-modelled Mali supply for the existing GXM OPP table
+ *
+ * GPIO numeric values are those used by the live GXM/Q201 DT:
+ *   GPIOX_6  = 74
+ *   GPIOX_17 = 85
+ *   GPIOZ_14 = 14
+ *   GPIO flags: active-high = 0, active-low = 1
+ */
+
+fragment@0 {
+	target-path = "/";
+	__overlay__ {
+		model = "Magicsee IRON+ S912 3GiB (experimental prototype v0.2)";
+		compatible = "magicsee,iron-plus", "amlogic,q201", "amlogic,s912",
+			     "amlogic,meson-gxm";
+
+		vdd_mali_stub: regulator-vdd-mali-stub {
+			compatible = "regulator-fixed";
+			regulator-name = "VDD_MALI_STUB_0V95";
+			regulator-min-microvolt = <950000>;
+			regulator-max-microvolt = <950000>;
+			regulator-boot-on;
+			regulator-always-on;
+		};
+	};
+};
+
+fragment@1 {
+	target = <&sdio_pwrseq>;
+	__overlay__ {
+		/* Historical IRON+ Q201 tree: WLAN power/enable is GPIOX_6. */
+		reset-gpios = <&gpio 74 1>;
+	};
+};
+
+fragment@2 {
+	target = <&ethmac>;
+	__overlay__ {
+		status = "okay";
+		pinctrl-0 = <&eth_pins>;
+		pinctrl-names = "default";
+		phy-handle = <&ironplus_external_phy>;
+		amlogic,tx-delay-ns = <2>;
+		phy-mode = "rgmii";
+	};
+};
+
+fragment@3 {
+	target = <&external_mdio>;
+	__overlay__ {
+		ironplus_external_phy: ethernet-phy@0 {
+			/* Keep PHY identity generic until we read the real MDIO ID. */
+			compatible = "ethernet-phy-ieee802.3-c22";
+			reg = <0>;
+			max-speed = <1000>;
+			reset-assert-us = <10000>;
+			reset-deassert-us = <80000>;
+			/* Historical IRON+ tree uses GPIOZ_14 for PHY reset. */
+			reset-gpios = <&gpio 14 1>;
+		};
+	};
+};
+
+fragment@4 {
+	target = <&uart_A>;
+	__overlay__ {
+		status = "okay";
+		pinctrl-0 = <&uart_a_pins>, <&uart_a_cts_rts_pins>;
+		pinctrl-names = "default";
+		uart-has-rtscts;
+
+		bluetooth {
+			compatible = "qcom,qca9377-bt";
+			enable-gpios = <&gpio 85 0>;
+			max-speed = <2000000>;
+			clocks = <&wifi32k>;
+			clock-names = "lpo";
+		};
+	};
+};
+
+fragment@5 {
+	target = <&mali>;
+	__overlay__ {
+		mali-supply = <&vdd_mali_stub>;
+	};
+};
+
+/* Preserve the observed physical IRON+ 3 GiB memory exposure. */
+fragment@6 {
+	target-path = "/memory@0";
+	__overlay__ {
+		reg = <0x0 0x0 0x0 0xb8000000>;
+	};
+};

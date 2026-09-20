@@ -58,3 +58,14 @@
 ## Build note
 
 For DTB-only experimentation we do **not** need `make defconfig`. A prior attempt failed with missing `scripts/Kbuild.include`, then with missing `init/Kconfig`, because the Linux checkout was sparse. The supported workflow is `scripts/compile-dtb.sh`, which runs the C preprocessor and `dtc` directly against the Linux DTS/include tree.
+
+## Single-deploy v0.2
+
+- [x] Build a combined overlay artifact without a full Linux Kbuild checkout.
+- [x] Apply overlay offline to the known-good Q201 DTB to produce a normal DTB.
+- [ ] Boot v0.2 once from SD.
+- [ ] Record Wi-Fi preservation.
+- [ ] Record Bluetooth enumeration / HCI.
+- [ ] Record external PHY detection / 1 Gbit link.
+- [ ] Record Panfrost regulator message and GPU faults.
+- [ ] Only after evidence, promote working parts into a stable board DTS.

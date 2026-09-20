@@ -1,22 +1,28 @@
-# DT-only build troubleshooting
+# Build troubleshooting
 
-## Do not run `make defconfig`
+## `scripts/Kbuild.include` or `init/Kconfig` missing
 
-The first attempted build used a sparse Linux checkout containing the Amlogic DTS subtree and then ran:
+The first Linux checkout was sparse. Kbuild expects the full kernel build infrastructure. **Do not run `make defconfig` for the DT-only lab.** v0.2 uses standalone `dtc` + `fdtoverlay`, so a full kernel checkout is no longer required for the deployment artifact.
+
+## `dtc` decompile warnings
+
+Warnings such as `unit_address_vs_reg`, `simple_bus_reg`, and an invalid `__symbols__` size when decompiling an already-compiled DTB are not by themselves evidence that the input DTB is invalid. The DTB can be usable even though the textual reconstruction is not a byte-for-byte source representation. Validate the compiled artifact and, most importantly, boot it on the board.
+
+## `fdtoverlay` cannot resolve a target
+
+The overlay expects these symbols from the working Q201 base DTB:
 
 ```text
-make O=build ARCH=arm64 defconfig
+sdio_pwrseq
+ethmac
+external_mdio
+eth_pins
+uart_A
+uart_a_pins
+uart_a_cts_rts_pins
+wifi32k
+mali
+gpio
 ```
 
-It failed because Kconfig source such as `init/Kconfig` was not part of the sparse checkout. That is expected and irrelevant to DT-only work.
-
-A previous attempt also failed earlier because `scripts/Kbuild.include` was missing.
-
-The current workflow intentionally avoids full Kbuild configuration. Use:
-
-```bash
-./scripts/fetch-upstreams.sh
-./scripts/compile-dtb.sh patches/iron-plus-bt-only.dts
-```
-
-The standalone compiler invokes the C preprocessor with Linux DTS include paths and then `dtc` directly.
+The physical live Q201 DT has these labels/symbol paths. If a future LibreELEC release changes the base DTB symbols, regenerate the target mapping from that release instead of applying an old overlay blindly.
