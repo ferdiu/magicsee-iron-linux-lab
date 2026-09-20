@@ -30,3 +30,21 @@ The exact historical tree identifies the 3 GiB / Gigabit configuration and uses 
 - Fn-Link 8223A-SR: https://www.fn-link.com/amp/8223A-SR-Wi-Fi-Module-pd47636492.html
 
 The research identified the radio as QCA9377-family. The live system independently confirms the SDIO device ID `sdio:c00v0271d0701` and `ath10k_sdio` binding.
+
+## Current binding / GPU research used for v0.1
+
+- QCA9377 Bluetooth binding (current documentation, generated 2026-08):
+  https://mjmwired.net/kernel/Documentation/devicetree/bindings/net/bluetooth/qcom,qca9377-bt.yaml
+  Requires `compatible`, `clocks`, and `enable-gpios`; supports `max-speed`, `vddio-supply`, and `vddxo-supply`.
+- Mainline QCA9377/Amlogic example:
+  https://github.com/torvalds/linux/blob/master/arch/arm64/boot/dts/amlogic/meson-gxl-s905d-sml5442tw.dts
+  Demonstrates `uart_A`, RTS/CTS, `qcom,qca9377-bt`, GPIOX_17, 2 Mbps and 32 kHz LPO.
+- Mainline GXM Q200 external RGMII example:
+  https://github.com/torvalds/linux/blob/master/arch/arm64/boot/dts/amlogic/meson-gxm-q200.dts
+  Demonstrates external MDIO, external PHY at address 0, 1 Gbit, GPIOZ_14 reset and 2 ns TX delay.
+- Mainline GXM common GPU:
+  https://android.googlesource.com/kernel/common/+/125cfa0d4d143416ae217c26a72003baae93233d/arch/arm64/boot/dts/amlogic/meson-gxm.dtsi
+  Provides the Mali-T820 node and 125..666 MHz OPP table at 950 mV.
+- Recent S912 community observation:
+  https://forum.armbian.com/profile/210159-dreamlayers/
+  Reports that a dummy Mali regulator removes only the missing-regulator message while power-transition timeout faults can remain; this is why GPU v0.1 is explicitly a bring-up probe rather than a claimed final fix.

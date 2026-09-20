@@ -13,9 +13,9 @@
 - [x] Establish QCA9377 firmware board-data warning.
 - [x] Establish Panfrost regulator/GPU warning.
 
-## Phase 1 — BT
+## Phase 1 — combined prototype
 
-- [ ] Compile `patches/iron-plus-bt-only.dts`.
+- [x] Compile a DT-only Bluetooth candidate (prior BT-only candidate produced a valid DTB).
 - [ ] Decode/inspect resulting DTB before boot.
 - [ ] Boot BT-only DT from SD.
 - [ ] Collect UART/HCI/QCA logs.
@@ -24,14 +24,14 @@
 ## Phase 2 — Ethernet
 
 - [ ] Identify physical Ethernet PHY part number from PCB.
-- [ ] Compile `patches/iron-plus-ethernet-only.dts`.
+- [ ] Keep subsystem-only candidates available for regression if v0.1 fails.
 - [ ] Boot Ethernet-only DT from SD.
 - [ ] Test MDIO detection and 1000BASE-T link.
 - [ ] Determine whether GPIOZ_4/GPIOZ_5 and legacy timing/calibration values are required.
 
 ## Phase 3 — combined board DT
 
-- [ ] Merge only proven BT and Ethernet changes.
+- [x] Build a combined v0.1 source tree for one-card deployment.
 - [ ] Re-test all baseline peripherals.
 - [ ] Save a stable board-specific DTB and source DTS.
 

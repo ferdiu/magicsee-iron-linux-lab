@@ -1,0 +1,115 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+//
+// Magicsee IRON+ S912 / 3 GiB / 1 Gbit Ethernet
+// Experimental modern DT prototype.
+//
+// Base: mainline-style meson-gxm-q201.dts
+//
+// Goals in this first combined prototype:
+//   - preserve the confirmed 3 GiB RAM layout from the live IRON+ DT
+//   - preserve working GXM/HDMI/USB/IR infrastructure from Q201
+//   - describe the QCA9377 Wi-Fi side using the board's historical WLAN
+//     enable GPIO (GPIOX_6) instead of the generic Q201 GPIOX_17
+//   - enumerate the QCA9377 Bluetooth controller on UART A using GPIOX_17
+//   - switch Ethernet from the Q201 internal RMII PHY to an external
+//     Gigabit RGMII PHY using the historically confirmed IRON+ reset GPIO
+//   - provide a 950 mV fixed/always-on Mali supply so the Panfrost OPP
+//     regulator lookup has a supply to bind to
+//
+// Important:
+//   The Mali regulator below is intentionally a *software model* of the
+//   already-powered VDD_EE/Mali rail. It has no GPIO and does not change a
+//   physical voltage. The GXM OPP table is 950 mV at all frequencies. This
+//   may remove the missing-regulator failure, but it is NOT evidence that
+//   the IRON+ board has a Linux-controllable 950 mV rail; GPU power-state
+//   timeout faults still need to be checked on hardware.
+//
+//   Ethernet PHY identity is deliberately left generic until the PCB is
+//   inspected or the external MDIO bus is proven at runtime.
+
+/dts-v1/;
+
+#include "meson-gxm-q201.dts"
+
+/ {
+	model = "Magicsee IRON+ S912 3GiB (experimental prototype v0.1)";
+	compatible = "magicsee,iron-plus", "amlogic,q201", "amlogic,s912",
+			     "amlogic,meson-gxm";
+
+	/*
+	 * Panfrost on GXM already has the correct 125..666 MHz OPP table in
+	 * meson-gxm.dtsi, all at 950 mV. The baseline IRON+ DT has no regulator
+	 * node named "mali", so Panfrost falls back and reports -ENODEV.
+	 *
+	 * This fixed regulator has no GPIO: it represents an externally powered
+	 * rail that Linux does not control. It is a bring-up experiment, not a
+	 * claim about the board's PMIC schematic.
+	 */
+	vdd_mali_stub: regulator-vdd-mali-stub {
+		compatible = "regulator-fixed";
+		regulator-name = "VDD_MALI_STUB_0V95";
+		regulator-min-microvolt = <950000>;
+		regulator-max-microvolt = <950000>;
+		regulator-boot-on;
+		regulator-always-on;
+	};
+};
+
+/*
+ * The legacy IRON+ / Q201 Wi-Fi description identifies GPIOX_6 as the
+ * WLAN power/enable line, while GPIOX_17 is used for Bluetooth. The generic
+ * modern Q201 DT uses GPIOX_17 for the SDIO power sequence, which is not the
+ * historical IRON+ wiring. Keep the modern SDIO controller and IRQ setup,
+ * but correct the board-specific power sequence here.
+ */
+&sdio_pwrseq {
+	reset-gpios = <&gpio GPIOX_6 GPIO_ACTIVE_LOW>;
+};
+
+/* External Gigabit PHY used by the IRON+ 1-Gbit configuration. */
+&ethmac {
+	status = "okay";
+	pinctrl-0 = <&eth_pins>;
+	pinctrl-names = "default";
+	phy-handle = <&ironplus_external_phy>;
+	amlogic,tx-delay-ns = <2>;
+	phy-mode = "rgmii";
+};
+
+&external_mdio {
+	ironplus_external_phy: ethernet-phy@0 {
+		/* PHY identity intentionally generic until verified on hardware. */
+		compatible = "ethernet-phy-ieee802.3-c22";
+		reg = <0>;
+		max-speed = <1000>;
+		reset-assert-us = <10000>;
+		reset-deassert-us = <80000>;
+		reset-gpios = <&gpio GPIOZ_14 GPIO_ACTIVE_LOW>;
+	};
+};
+
+/* QCA9377 Bluetooth half of the Fn-Link 8223A-SR module. */
+&uart_A {
+	status = "okay";
+	pinctrl-0 = <&uart_a_pins>, <&uart_a_cts_rts_pins>;
+	pinctrl-names = "default";
+	uart-has-rtscts;
+
+	bluetooth {
+		compatible = "qcom,qca9377-bt";
+		enable-gpios = <&gpio GPIOX_17 GPIO_ACTIVE_HIGH>;
+		max-speed = <2000000>;
+		clocks = <&wifi32k>;
+		clock-names = "lpo";
+	};
+};
+
+/* Bind the software-modelled rail to the existing GXM Mali node. */
+&mali {
+	mali-supply = <&vdd_mali_stub>;
+};
+
+/* Preserve the observed 3 GiB IRON+ memory exposure. */
+&{/memory@0} {
+	reg = <0x0 0x0 0x0 0xb8000000>;
+};

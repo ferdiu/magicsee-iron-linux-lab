@@ -54,3 +54,9 @@ Evidence-backed candidate:
 ```
 
 This is an experimental translation into modern bindings, not yet verified on the physical board.
+
+## Combined v0.1 decisions
+
+The combined prototype changes the Wi-Fi power-sequence GPIO from the generic Q201 `GPIOX_17` to the historical Q201/IRON+ `GPIOX_6`, because `GPIOX_17` is simultaneously needed as the Bluetooth enable/reset line. This is the main new risk introduced by combining the subsystems.
+
+The GPU change is intentionally a software-modelled 950 mV fixed regulator. Mainline GXM already supplies the OPP table and Panfrost compatible. Current field reports show that a dummy/fixed regulator can remove the missing-regulator error but does not necessarily cure the three power-transition timeout classes, so functional GPU acceleration must be verified separately.

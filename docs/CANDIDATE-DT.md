@@ -16,7 +16,7 @@ The running generic Q201 DT uses the Q201 internal PHY at MDIO address 8, `rmii`
 
 ## Combined
 
-The combined candidate is held back until BT-only and Ethernet-only have independent results, so a regression can be attributed to one change.
+A single combined prototype is now available because the user requested one SD deployment rather than multiple card swaps. It intentionally preserves the known-good Q201 base and layers the evidence-backed BT/Ethernet changes plus an experimental fixed 950 mV Mali supply. Individual candidates remain available for regression isolation if the combined boot exposes a problem.
 
 ## Explicit unknowns
 
