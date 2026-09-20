@@ -44,10 +44,10 @@ The same draft also used incorrect numeric GXL GPIO offsets. Upstream Meson GXL 
 The original broken v0.2 checkout should not be staged. After obtaining the corrected repository commit, rebuild the overlay from source:
 
 ```bash
-./scripts/compile-prototype-v0.2.sh
-./scripts/apply-prototype-v0.2.sh /run/media/$USER/LIBREELEC/amlogic/meson-gxm-q201.dtb
-./scripts/verify-prototype-v0.2.sh
-./scripts/stage-prototype-v0.2.sh /run/media/$USER/LIBREELEC
+./scripts/compile-prototype-v0.2.2.sh
+./scripts/apply-prototype-v0.2.2.sh /run/media/$USER/LIBREELEC/amlogic/meson-gxm-q201.dtb
+./scripts/verify-prototype-v0.2.2.sh
+./scripts/stage-prototype-v0.2.2.sh /run/media/$USER/LIBREELEC
 sync
 ```
 

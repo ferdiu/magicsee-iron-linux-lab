@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-OVERLAY="$ROOT/patches/iron-plus-prototype-v0.2-overlay.dts"
+OVERLAY="$ROOT/patches/iron-plus-prototype-v0.2.2-overlay.dts"
 OUTDIR="$ROOT/artifacts/dtb"
 mkdir -p "$OUTDIR"
 command -v dtc >/dev/null || { echo "ERROR: dtc is required" >&2; exit 1; }
@@ -21,7 +21,7 @@ for candidate in \
 done
 : "${SRC:?ERROR: Linux DTS source tree with include/dt-bindings is required. Run ./scripts/fetch-upstreams.sh first.}"
 
-PRE="$OUTDIR/iron-plus-prototype-v0.2-overlay.pre.dts"
+PRE="$OUTDIR/iron-plus-prototype-v0.2.2-overlay.pre.dts"
 DTBO="$OUTDIR/iron-plus-prototype-v0.2-overlay.dtbo"
 
 cpp -nostdinc -undef -D__DTS__ -x assembler-with-cpp \
@@ -30,7 +30,19 @@ cpp -nostdinc -undef -D__DTS__ -x assembler-with-cpp \
   -I "$ROOT/patches" \
   "$OVERLAY" > "$PRE"
 
-dtc -@ -I dts -O dtb -o "$DTBO" "$PRE"
+LOG="$DTBO.dtc.log"
+if ! dtc -@ -I dts -O dtb -o "$DTBO" "$PRE" >"$LOG" 2>&1; then
+  cat "$LOG" >&2
+  exit 1
+fi
+cat "$LOG"
+
+# These warnings indicate malformed cell/address handling in an overlay and
+# should not be accepted for a prototype we are about to merge into a DTB.
+if grep -Eq 'Warning \(reg_format\)|Warning \(avoid_default_addr_size\)|Warning \(unit_address_vs_reg\)|Warning \(simple_bus_reg\)|Warning \(unique_unit_address\)|Warning \(pci_device_reg\)|Warning \(pci_device_bus_num\)|Warning \(i2c_bus_reg\)|Warning \(spi_bus_reg\)' "$LOG"; then
+  echo "ERROR: structural device-tree warnings found; refusing to stage this overlay." >&2
+  exit 1
+fi
 
 sha256sum "$DTBO" | tee "$DTBO.sha256"
 

@@ -108,3 +108,17 @@ The final merged DTB can be checked with:
 ```bash
 ./scripts/verify-prototype-v0.2.sh
 ```
+
+## v0.2.2 build correction
+
+The first v0.2 overlay compile emitted `reg_format`/`avoid_default_addr_size` warnings because the overlay fragment adding the PHY child relied on the overlay root's default address/size cells, and an unnecessary memory `reg` fragment used the wrong cell shape. The corrected overlay declares `#address-cells = <1>; #size-cells = <0>;` in the `external_mdio` overlay fragment and removes the redundant memory fragment. The base Q201 DT already exposes the observed 3 GiB memory, so re-declaring it was unnecessary.
+
+### GPU status
+
+The prototype retains a 950 mV fixed/always-on logical regulator attached as `mali-supply`. This is an experiment to satisfy the OPP regulator lookup; it is **not** evidence that the physical IRON+ GPU rail is software-controlled at 950 mV. Community S912 testing reports that a dummy regulator can remove the `no regulator (mali) found` message while the shader/tiler/L2 power-transition timeouts can remain. Therefore GPU success must be measured after boot, not inferred from a warning disappearing.
+
+### 2026-09-20 upstream cross-check
+
+Current upstream `meson-gxm.dtsi` still defines the Mali-T820 with the GXM OPP table at 950 mV but does not attach a `mali-supply` regulator to the GPU node. A recent S912 Armbian report found that adding a dummy regulator removes only the missing-regulator message while the shader/tiler/L2 power-transition timeouts remain. Therefore the v0.2.2 GPU fragment is retained solely as a controlled experiment and is not expected, by itself, to make GXM Panfrost fully healthy.
+
+Current upstream Q200 provides a known external-PHY reference: `phy-mode = "rgmii"`, `phy-handle = <&external_phy>`, `amlogic,tx-delay-ns = <2>`, external PHY `reg = <0>`, reset on GPIOZ_14 and 10/80 ms reset timing. This is the template used by the IRON+ Ethernet fragment. citeturn710701search0

@@ -23,7 +23,7 @@ Physical baseline already confirmed:
 
 ## Prototype
 
-`patches/iron-plus-prototype-v0.2-overlay.dts`
+`patches/iron-plus-prototype-v0.2.2-overlay.dts`
 
 Applied offline to the working base DTB.
 
