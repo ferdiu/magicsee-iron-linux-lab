@@ -42,12 +42,17 @@
 - [ ] Compare module/board calibration data with known QCA9377 boards.
 - [ ] Determine whether current Wi-Fi is falling back to OTP/default calibration.
 
-## Phase 5 — GPU
+## Phase 5 — GPU (DONE)
 
-- [ ] Inspect current GXM Mali-T820 OPP/regulator nodes.
-- [ ] Compare known working mainline GXM board DTS.
-- [ ] Determine required fixed regulator/OPP/power-domain configuration.
-- [ ] Validate Panfrost with actual Kodi rendering and GPU fault-free dmesg.
+- [x] Inspect current GXM Mali-T820 OPP/regulator nodes.
+- [x] Compare known working mainline GXM board DTS.
+- [x] Determine required fixed regulator/OPP/power-domain configuration
+      (950 mV fixed `mali-supply` regulator; no other DT change required —
+      see `experiments/007-gpu-confirmed.md`).
+- [x] Validate Panfrost with actual Kodi rendering and GPU fault-free dmesg
+      under sustained playback. `shader/tiler/l2 power transition timeout`
+      spam is cosmetic (known upstream/Amlogic issue) and intentionally left
+      as-is; it is not fixable from this board's DT.
 
 ## Phase 6 — optional eMMC
 
@@ -67,5 +72,15 @@ For DTB-only experimentation we do **not** need `make defconfig`. A prior attemp
 - [ ] Record Wi-Fi preservation.
 - [ ] Record Bluetooth enumeration / HCI.
 - [ ] Record external PHY detection / 1 Gbit link.
-- [ ] Record Panfrost regulator message and GPU faults.
+- [x] Record Panfrost regulator message and GPU faults — regulator message
+      resolved, GPU confirmed working under load, see
+      `experiments/007-gpu-confirmed.md`.
 - [ ] Only after evidence, promote working parts into a stable board DTS.
+
+## Known issues (non-blocking, not part of GPU/board-bring-up scope)
+
+- [ ] `meson-vdec`/`videobuf2`: on stream stop/seek, `c8820000.video-codec`
+      logs "Couldn't find ref. frame" and `__vb2_queue_cancel` warns that
+      `stop_streaming` left decoder buffers in an active state. Observed
+      during normal `VideoPlayer` playback in experiment 007. Decoder-path
+      bug, unrelated to Panfrost/GPU; needs its own investigation.

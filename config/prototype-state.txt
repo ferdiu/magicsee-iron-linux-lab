@@ -1,7 +1,13 @@
 2026-09-20
 Baseline: LibreELEC 12.2.1 AMLGX box + meson-gxm-q201.dtb, booted on physical Magicsee IRON+
-v0.2: combined single-deploy overlay prepared, not yet hardware-tested.
-Outstanding target hardware: WiFi (preserve), Bluetooth, external RGMII Gigabit Ethernet, Mali-T820/Panfrost.
+v0.2.2: combined single-deploy overlay hardware-tested on physical IRON+. Ethernet, Bluetooth and GPU confirmed working.
 Deployment remains SD-only; eMMC untouched.
 
-v0.2 overlay: single-deploy prototype, combines Wi-Fi power GPIO, BT, RGMII Ethernet, Mali supply probe.
+v0.2.2 overlay: single-deploy prototype, combines Wi-Fi power GPIO, BT, RGMII Ethernet, Mali supply probe.
+GPU (Panfrost/Mali-T820): CONFIRMED WORKING (experiments/007-gpu-confirmed.md). Fixed mali-supply regulator
+resolves the -ENODEV message; Kodi renders via GL_RENDERER = Mali-T820 (Panfrost)/Mesa; no scheduler
+timeouts/page faults/fatal init errors under sustained playback. shader/tiler/l2 power-transition-timeout
+log spam is cosmetic (known Amlogic issue) and not addressable from this board's DT.
+
+Known non-blocking issue: meson-vdec/videobuf2 stop_streaming leaves decoder buffers active on stream
+stop/seek ("Couldn't find ref. frame", __vb2_queue_cancel warning). Decoder-path bug, unrelated to GPU.

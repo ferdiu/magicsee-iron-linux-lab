@@ -16,10 +16,11 @@ Observed on the real IRON+ hardware:
 - USB works.
 - Amlogic IR receiver initializes.
 - QCA9377 SDIO Wi-Fi works and associates to an AP.
-- Ethernet MAC registers, but the generic Q201 DT selects the **Meson GXL Internal PHY/RMII** path, yielding only 10/100 capabilities and no carrier on the IRON+ Gigabit port.
-- Bluetooth does not enumerate an HCI controller because the current generic Q201 DT leaves `uart_A` / `serial@84c0` disabled.
+- Ethernet: **fixed** by the v0.2.2 overlay's external RGMII PHY fragment.
+- Bluetooth: **fixed** by the v0.2.2 overlay's `uart_A` + QCA9377-BT fragment.
 - QCA9377 firmware loads, but ath10k reports no matching `board-2.bin`; Wi-Fi nevertheless works.
-- Panfrost sees the Mali-T820 but logs missing `mali` regulator / GPU bus faults / shader-tiler-L2 power transition timeouts. GPU is a separate investigation.
+- GPU: **confirmed working**. The v0.2.2 overlay's fixed `mali-supply` regulator resolves the missing-regulator message, and Kodi renders through Panfrost/Mali-T820 via Mesa with no scheduler timeouts, page faults, or fatal init errors under sustained playback. The recurring `shader/tiler/l2 power transition timeout` log lines are a known-cosmetic Amlogic issue and are not addressable from this board's DT. See `experiments/007-gpu-confirmed.md`.
+- Known non-blocking issue: `meson-vdec`/`videobuf2` leaves decoder buffers active on stream stop/seek (`Couldn't find ref. frame`, `__vb2_queue_cancel` warning). Decoder-path bug, unrelated to GPU; tracked in `docs/ROADMAP.md`.
 
 ## Current prototype warning
 

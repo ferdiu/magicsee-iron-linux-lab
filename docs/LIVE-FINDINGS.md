@@ -146,7 +146,20 @@ tiler power transition timeout
 l2 power transition timeout
 ```
 
-This needs a separate investigation after board bring-up.
+**Update 2026-09-20 (experiment 007):** confirmed working. The 950 mV fixed
+`mali-supply` regulator (v0.2.2 overlay) removed the `-ENODEV` regulator
+message. `/sys/kernel/debug/dri/1/name` reports `panfrost dev=d00c0000.gpu`,
+Kodi's log shows `GL_RENDERER = Mali-T820 (Panfrost)` via Mesa (not a
+software fallback), and no scheduler timeouts, page faults, or fatal
+init errors appear under sustained real playback. The `shader/tiler/l2
+power transition timeout` lines persist but are a known-cosmetic Amlogic
+issue (upstream kernel patch already merged in 6.16 to reduce, not
+eliminate, their frequency) and do not indicate a functional problem. A
+single `GPU_SHAREABILITY_FAULT`/`DATA_INVALID_FAULT` pair was observed once
+during initial warm-up and did not recur; there is no DT-level mitigation
+for it on GXM/T820 (unlike G12A/G52, which get an IOMMU shareability quirk
+in the Panfrost driver — GXM does not). See `experiments/007-gpu-confirmed.md`
+for the full verification and research trail.
 
 ## Other confirmed working functions
 
