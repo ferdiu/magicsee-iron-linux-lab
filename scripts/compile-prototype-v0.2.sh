@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-OVERLAY="$ROOT/patches/iron-plus-prototype-v0.2.2-overlay.dts"
+OVERLAY="$ROOT/patches/iron-plus-prototype-v0.2-overlay.dts"
 OUTDIR="$ROOT/artifacts/dtb"
 mkdir -p "$OUTDIR"
 command -v dtc >/dev/null || { echo "ERROR: dtc is required" >&2; exit 1; }
@@ -21,7 +21,7 @@ for candidate in \
 done
 : "${SRC:?ERROR: Linux DTS source tree with include/dt-bindings is required. Run ./scripts/fetch-upstreams.sh first.}"
 
-PRE="$OUTDIR/iron-plus-prototype-v0.2.2-overlay.pre.dts"
+PRE="$OUTDIR/iron-plus-prototype-v0.2-overlay.pre.dts"
 DTBO="$OUTDIR/iron-plus-prototype-v0.2-overlay.dtbo"
 
 cpp -nostdinc -undef -D__DTS__ -x assembler-with-cpp \
