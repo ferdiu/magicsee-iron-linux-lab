@@ -82,3 +82,20 @@ sync
 ```
 
 This returns boot selection to the original Q201 DTB. The original DTB itself is never overwritten.
+
+## Single-command deployment
+
+After the official image is written to SD and mounted:
+
+```bash
+./scripts/build-and-stage-prototype-v0.2.sh /run/media/$USER/LIBREELEC
+sync
+```
+
+This compiles the overlay, merges it with the exact working `meson-gxm-q201.dtb` from the SD card, records SHA256 hashes, copies the final DTB next to the known-good base, and changes only `uEnv.ini`.
+
+The final merged DTB can be checked with:
+
+```bash
+./scripts/verify-prototype-v0.2.sh
+```

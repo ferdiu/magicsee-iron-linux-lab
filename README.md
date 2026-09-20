@@ -64,3 +64,20 @@ The compiler does **not** require a full kernel `defconfig`; it uses the Linux D
 ## Important distinction
 
 The legacy exact IRON+ tree and modern Q201 differ materially. The legacy tree uses an **external RGMII PHY** and board-specific reset/pin information; modern `meson-gxm-q201.dts` describes an **internal RMII PHY**. Therefore a custom modern IRON+ DT is expected to be necessary for Gigabit Ethernet.
+
+## One-command prototype deployment
+
+Once the official LibreELEC 12.2.1 image is written to the SD card and its BOOT partition is mounted, the full v0.2 prototype can be built and staged with:
+
+```bash
+./scripts/build-and-stage-prototype-v0.2.sh /run/media/$USER/LIBREELEC
+sync
+```
+
+This performs only file-level work on the mounted SD BOOT partition. It uses the already-proven `meson-gxm-q201.dtb` from that card as its base, creates a normal merged DTB with `fdtoverlay`, backs up `uEnv.ini`, and selects the prototype. It never writes a raw disk image and never addresses the eMMC.
+
+To verify the final DTB before boot:
+
+```bash
+./scripts/verify-prototype-v0.2.sh
+```

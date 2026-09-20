@@ -26,3 +26,7 @@ gpio
 ```
 
 The physical live Q201 DT has these labels/symbol paths. If a future LibreELEC release changes the base DTB symbols, regenerate the target mapping from that release instead of applying an old overlay blindly.
+
+## Why v0.2 uses an overlay
+
+The user's first attempt to build a DTB with Linux Kbuild failed because the lab's sparse kernel checkout did not contain the full Kbuild source tree. A DT overlay does not need a full kernel configuration or kernel build. The v0.2 overlay is compiled with `dtc` and merged with the already-known-good Q201 DTB using `fdtoverlay`.

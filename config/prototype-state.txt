@@ -3,3 +3,5 @@ Baseline: LibreELEC 12.2.1 AMLGX box + meson-gxm-q201.dtb, booted on physical Ma
 v0.2: combined single-deploy overlay prepared, not yet hardware-tested.
 Outstanding target hardware: WiFi (preserve), Bluetooth, external RGMII Gigabit Ethernet, Mali-T820/Panfrost.
 Deployment remains SD-only; eMMC untouched.
+
+v0.2 overlay: single-deploy prototype, combines Wi-Fi power GPIO, BT, RGMII Ethernet, Mali supply probe.
