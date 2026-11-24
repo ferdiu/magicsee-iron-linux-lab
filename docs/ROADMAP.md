@@ -13,27 +13,35 @@
 - [x] Establish QCA9377 firmware board-data warning.
 - [x] Establish Panfrost regulator/GPU warning.
 
-## Phase 1 — combined prototype
+## Phase 1 — combined prototype (SUPERSEDED)
 
 - [x] Compile a DT-only Bluetooth candidate (prior BT-only candidate produced a valid DTB).
-- [ ] Decode/inspect resulting DTB before boot.
-- [ ] Boot BT-only DT from SD.
-- [ ] Collect UART/HCI/QCA logs.
-- [ ] Confirm `hci0` and scan for devices.
+- [x] Decode/inspect resulting DTB before boot — done via the v0.2.x overlay
+      compile/verify path (`compile-prototype-v0.2.sh`, `verify-prototype-v0.2.sh`).
+- [x] Boot BT from SD — validated on hardware via the combined v0.2.2 overlay
+      (`experiments/008-ethernet-bt-confirmed.md`); the BT-only standalone
+      boot was skipped as moot.
+- [x] Confirm `hci0` / Bluetooth enumeration on hardware (experiment 008).
 
-## Phase 2 — Ethernet
+## Phase 2 — Ethernet (DONE on hardware)
 
-- [ ] Identify physical Ethernet PHY part number from PCB.
-- [ ] Keep subsystem-only candidates available for regression if v0.1 fails.
-- [ ] Boot Ethernet-only DT from SD.
-- [ ] Test MDIO detection and 1000BASE-T link.
-- [ ] Determine whether GPIOZ_4/GPIOZ_5 and legacy timing/calibration values are required.
+- [x] Boot Ethernet from SD and confirm link/traffic — validated on hardware
+      via the combined v0.2.2 overlay (`experiments/008-ethernet-bt-confirmed.md`);
+      the Ethernet-only standalone boot was skipped as moot.
+- [ ] Identify physical Ethernet PHY part number from PCB (optional; not
+      required — the external RGMII PHY fragment works without it).
+- [ ] Determine whether GPIOZ_4/GPIOZ_5 and legacy timing/calibration values
+      are required (optional; current overlay works without them).
 
 ## Phase 3 — combined board DT
 
 - [x] Build a combined v0.1 source tree for one-card deployment.
-- [ ] Re-test all baseline peripherals.
-- [ ] Save a stable board-specific DTB and source DTS.
+- [x] Re-test all baseline peripherals — v0.2.2 overlay hardware-verified:
+      Ethernet, Bluetooth, Wi-Fi (008), GPU (007); baseline peripherals
+      (HDMI/DRM, USB, IR, SD, eMMC detection) confirmed in Phase 0 and not
+      regressed by the overlay.
+- [ ] Save a stable board-specific DTB and source DTS — i.e. fold the
+      validated v0.2.2 overlay fragments into a standalone IRON+ DTS.
 
 ## Phase 4 — QCA9377 board data
 
@@ -68,10 +76,10 @@ For DTB-only experimentation we do **not** need `make defconfig`. A prior attemp
 
 - [x] Build a combined overlay artifact without a full Linux Kbuild checkout.
 - [x] Apply overlay offline to the known-good Q201 DTB to produce a normal DTB.
-- [ ] Boot v0.2 once from SD.
-- [ ] Record Wi-Fi preservation.
-- [ ] Record Bluetooth enumeration / HCI.
-- [ ] Record external PHY detection / 1 Gbit link.
+- [x] Boot v0.2 from SD (as the corrected v0.2.2 overlay).
+- [x] Record Wi-Fi preservation (experiment 008).
+- [x] Record Bluetooth enumeration / HCI (experiment 008).
+- [x] Record external PHY detection / link (experiment 008).
 - [x] Record Panfrost regulator message and GPU faults — regulator message
       resolved, GPU confirmed working under load, see
       `experiments/007-gpu-confirmed.md`.

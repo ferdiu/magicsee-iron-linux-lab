@@ -56,15 +56,15 @@ For source-only DT experiments:
 
 The compiler does **not** require a full kernel `defconfig`; it uses the Linux DTS source/includes directly. This avoids the sparse-checkout/Kconfig problem encountered during the first attempt.
 
-## Experiment order
+## Experiment status
 
-1. `001-modern-q201-baseline` — completed.
-2. BT-only DT — compile, inspect, boot-test.
-3. Ethernet-only DT — compile, inspect, boot-test.
-4. Combined DT.
-5. QCA9377 board-data/calibration.
-6. Mali regulator/OPP/power.
-7. Only much later: eMMC installation, if desired and recoverable.
+1. `001-modern-q201-baseline` — DONE.
+2. BT-only / Ethernet-only standalone DTs (002/003) — never booted standalone;
+   superseded by the combined v0.2.2 overlay, kept as regression-isolation material.
+3. v0.2.2 combined overlay — hardware-verified: Ethernet, Bluetooth, Wi-Fi (008), GPU (007).
+4. Next: fold validated overlay fragments into a stable standalone IRON+ board DTS.
+5. QCA9377 board-data/calibration (`board-2.bin` warning).
+6. Only much later: eMMC installation, if desired and recoverable.
 
 ## Important distinction
 

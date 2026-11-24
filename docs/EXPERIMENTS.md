@@ -9,8 +9,13 @@
 | 005 | TBD | QCA9377 board data | DEFERRED |
 | 006 | `patches/iron-plus-prototype-v0.2-overlay.dts` | v0.2.2 overlay structural fix (cell-size warnings) | DONE |
 | 007 | `patches/iron-plus-prototype-v0.2-overlay.dts` | GPU (Panfrost/Mali-T820) functional verification | DONE |
+| 008 | `patches/iron-plus-prototype-v0.2-overlay.dts` | Ethernet + Bluetooth hardware confirmation | DONE |
 
-Never run 004 until 002 and 003 have independently been tested.
+002/003 were never run as standalone boot tests: the combined v0.2.2 overlay
+was validated on hardware first (008), making them moot as bring-up vehicles.
+They remain in `patches/` as regression-isolation material only. The "never
+run 004 before 002/003" ordering rule is hereby retired — 004 itself is also
+superseded by the v0.2.2 overlay path.
 
 Note: 006 was originally reserved above for "Mali power/timeouts"; the
 overlay structural fix landed under that ID instead (see

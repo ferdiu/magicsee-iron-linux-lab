@@ -22,4 +22,6 @@ The overlay fragment context did not declare the MDIO child's 1/0 address/size c
 
 ## Deployment status
 
-Not deployed yet. Recompile and inspect warnings before touching the SD card.
+Deployed and hardware-verified (Ethernet, Bluetooth, Wi-Fi preservation —
+see `experiments/008-ethernet-bt-confirmed.md`; GPU — see
+`experiments/007-gpu-confirmed.md`).
