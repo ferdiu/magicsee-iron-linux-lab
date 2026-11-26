@@ -1,5 +1,7 @@
 # Magicsee IRON+ Linux Lab
 
+> ⚠️ This repo is highly experimental: use it at your own risk ⚠️ I still haven't flashed anything to the eMMC and you shouldn't either.
+
 A reproducible research/bring-up repository for running modern Linux/LibreELEC on the Magicsee IRON+ (Amlogic S912 / Meson GXM, 3 GiB RAM, 32 GiB-class eMMC, Gigabit Ethernet, QCA9377-family Wi-Fi/Bluetooth).
 
 ## Current state (2026-09-20)
