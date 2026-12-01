@@ -89,6 +89,46 @@ def norm_gpios(value, phandle_of):
         return phandle_of[m.group(1)] + ":" + m.group(2)
     return value
 
+def norm_refs(value, phandle_of):
+    """Normalize a phandle-list value (e.g. pinctrl-0 = <0x81 0x82>):
+    every bare phandle cell is resolved to its target node path. Order is
+    preserved (it is significant for pinctrl). Callers must ensure every
+    token is actually a phandle (see norm_info for the general case)."""
+    if value is True or value is None:
+        return value
+    def repl(m):
+        tok = m.group(1)
+        return phandle_of.get(tok, tok)
+    return re.sub(r'\b(0x[0-9a-f]+)\b', repl, value)
+
+PHANDLE_DEPENDENT = object()  # sentinel: cannot compare safely
+
+# Property names that are pure phandle references (every cell is a ref).
+# Only these may be phandle-normalized in the informational pass; anything
+# else containing a resolvable token is skipped rather than guessed at.
+PURE_REF_RE = re.compile(
+    r'^(pinctrl-\d+|phy-handle|remote-endpoint|remote-enc|hdmi-phandle|'
+    r'mdio-parent-bus|.*-supply|vmmc-supply|vqmmc-supply|mmc-pwrseq|'
+    r'amlogic,ao-sysctrl|amlogic,canvas)$')
+
+def norm_info(name, value, phandle_of):
+    """Normalize one property for the INFO pass:
+    - pure-reference props (PURE_REF_RE) with every token resolvable →
+      normalized to target paths;
+    - any other prop containing a resolvable token → PHANDLE_DEPENDENT
+      (skipped; cannot be compared safely without binding knowledge);
+    - everything else → raw value."""
+    if value is True or value is None or "<" not in value:
+        return value
+    groups = re.findall(r'<([^>]*)>', value)
+    tokens = [t for g in groups for t in g.split()]
+    resolvable = [t for t in tokens if t in phandle_of]
+    if not resolvable:
+        return value
+    if PURE_REF_RE.match(name) and len(resolvable) == len(tokens):
+        return norm_refs(value, phandle_of)
+    return PHANDLE_DEPENDENT
+
 def find_node(nodes, **props):
     """First node whose properties equal the given prop=value pairs; a True
     value means 'property present'."""
@@ -111,8 +151,8 @@ def main(a_path, b_path):
     failures = []
     infos = []
 
-    def cmp_prop(npath, prop, va, vb, gpio=False):
-        f = norm_gpios if gpio else norm
+    def cmp_prop(npath, prop, va, vb, gpio=False, refs=False):
+        f = norm_refs if refs else (norm_gpios if gpio else norm)
         na, nb = f(va, phA), f(vb, phB)
         if na != nb:
             failures.append(f"{npath}: {prop}: standalone={na!r} vs merged={nb!r}")
@@ -151,6 +191,7 @@ def main(a_path, b_path):
         for prop in ("phy-mode", "amlogic,tx-delay-ns", "status", "pinctrl-names"):
             cmp_prop("ethmac", prop, get(A, ethA, prop), get(B, ethB, prop))
         cmp_prop("ethmac", "phy-handle", get(A, ethA, "phy-handle"), get(B, ethB, "phy-handle"))
+        cmp_prop("ethmac", "pinctrl-0", get(A, ethA, "pinctrl-0"), get(B, ethB, "pinctrl-0"), refs=True)
 
     # 4. external phy node: full prop set (phandle excluded)
     phyA = find_node(A, **{"max-speed": True, "reset-gpios": True})
@@ -171,15 +212,13 @@ def main(a_path, b_path):
         for prop in ("compatible", "max-speed", "clock-names"):
             cmp_prop("bt", prop, get(A, btA, prop), get(B, btB, prop))
         cmp_prop("bt", "enable-gpios", get(A, btA, "enable-gpios"), get(B, btB, "enable-gpios"), gpio=True)
-        cmp_prop("bt", "clocks", get(A, btA, "clocks"), get(B, btB, "clocks"))
-    # uart_A itself: status + uart-has-rtscts
-    for label, nodes in (("A", A), ("B", B)):
-        pass
+        cmp_prop("bt", "clocks", get(A, btA, "clocks"), get(B, btB, "clocks"), refs=True)
     uA = btA.rsplit("/", 1)[0] if btA else None
     uB = btB.rsplit("/", 1)[0] if btB else None
     if uA and uB:
         for prop in ("status", "uart-has-rtscts", "pinctrl-names"):
             cmp_prop("uart_A", prop, get(A, uA, prop), get(B, uB, prop))
+        cmp_prop("uart_A", "pinctrl-0", get(A, uA, "pinctrl-0"), get(B, uB, "pinctrl-0"), refs=True)
 
     # 6. mali node: mali-supply resolves to the stub in both
     maliA = find_node(A, **{"mali-supply": True})
@@ -204,6 +243,41 @@ def main(a_path, b_path):
         infos.append(f"memory@0 reg differs: standalone={memA} merged={memB} "
                      "(expected: boot firmware fixup; watch MemTotal at boot test)")
 
+    # informational: property-level differences in shared nodes outside the
+    # hard-checked surface (base-provenance noise; phandles and order ignored).
+    # SKIP contains exactly the (node, prop) pairs already hard-checked above.
+    SKIP = {("/", "model"), ("/", "compatible"), ("/memory@0", "reg")}
+    if regA and regB:
+        SKIP |= {(regA, k) for k in set(A[regA]) | set(B[regB])}
+    if ethA and ethB:
+        SKIP |= {(ethA, k) for k in ("phy-mode", "amlogic,tx-delay-ns",
+                                     "status", "pinctrl-names", "phy-handle",
+                                     "pinctrl-0")}
+    if phyA and phyB:
+        SKIP |= {(phyA, k) for k in ("reg", "max-speed", "reset-assert-us",
+                                     "reset-deassert-us", "reset-gpios")}
+    if btA and btB:
+        SKIP |= {(btA, k) for k in ("compatible", "max-speed", "clock-names",
+                                    "enable-gpios", "clocks")}
+    if uA and uB:
+        SKIP |= {(uA, k) for k in ("status", "uart-has-rtscts",
+                                   "pinctrl-names", "pinctrl-0")}
+    if maliA and maliB:
+        SKIP.add((maliA, "mali-supply"))
+    if psA and psB:
+        SKIP.add((psA, "reset-gpios"))
+    for p in sorted(set(A) & set(B)):
+        pa, pb = A[p], B[p]
+        for k in sorted(set(pa) | set(pb)):
+            if k == "phandle" or (p, k) in SKIP:
+                continue
+            va, vb = pa.get(k), pb.get(k)
+            na, nb = norm_info(k, va, phA), norm_info(k, vb, phB)
+            if na is PHANDLE_DEPENDENT or nb is PHANDLE_DEPENDENT:
+                continue
+            if na != nb:
+                infos.append(f"prop diff {p}: {k}: standalone={na!r} vs merged={nb!r}")
+
     # informational: nodes present in one DTB only (base provenance noise)
     for p in sorted(set(A) - set(B)):
         infos.append(f"node only in standalone: {p}")
@@ -222,4 +296,8 @@ def main(a_path, b_path):
     return 0
 
 if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        print(f"usage: {sys.argv[0]} standalone.decoded.dts merged.decoded.dts",
+              file=sys.stderr)
+        sys.exit(2)
     sys.exit(main(sys.argv[1], sys.argv[2]))

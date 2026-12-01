@@ -4,7 +4,13 @@
 
 A reproducible research/bring-up repository for running modern Linux/LibreELEC on the Magicsee IRON+ (Amlogic S912 / Meson GXM, 3 GiB RAM, 32 GiB-class eMMC, Gigabit Ethernet, QCA9377-family Wi-Fi/Bluetooth).
 
-## Current state (2026-09-20)
+## Current state (2026-09-20, updated 2026-12-01)
+
+**2026-12-01 update:** the stable standalone board DTS v1.0
+(`patches/iron-plus.dts`) is built and proven semantically equivalent to the
+validated v0.2.2 overlay result (`experiments/009-stable-board-dts.md`);
+it is now the canonical artifact (overlay pipeline kept intact). Hardware
+boot confirmation of the standalone DTB is pending.
 
 The exact retail target is historically represented by the CoreELEC Amlogic device tree `gxm_q201_3g_1gbit.dts`. We have successfully booted the **official LibreELEC 12.2.1 AMLGX box image** from microSD using the modern upstream-style `meson-gxm-q201.dtb`, with the internal eMMC left untouched.
 

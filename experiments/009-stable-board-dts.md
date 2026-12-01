@@ -23,7 +23,13 @@ standalone board device tree. Design doc: `docs/BOARD-DTS-V1-DESIGN.md`.
   or read-only mtools extraction from the pinned LibreELEC image) and
   compares it to the standalone DTB semantically: phandles resolved to node
   paths, property order ignored. Result: **PASS — the overlay-touched
-  surface is identical**; only the model string differs (documented).
+  surface is identical** (including `pinctrl-0` on both ethmac and uart_A;
+  a probe removing the RTS/CTS pinctrl correctly fails the gate). Only the
+  model string differs (documented). Property-level differences in shared
+  nodes outside the surface are reported as INFO (cache props, CMA size,
+  sd-uhs/max-frequency on the SDIO nodes, etc.); props containing phandle
+  references that cannot be normalized safely are skipped rather than
+  guessed at.
 - `scripts/stage-board-dtb.sh` / `scripts/rollback-uenv-v1.sh` — SD-only
   staging with timestamped uEnv.ini backup and printed rollback. Stage →
   repoint → rollback cycle tested against a fake BOOT mount; base DTB and
@@ -43,8 +49,13 @@ present during baseline experiment 001, but the boot test must watch them:
 - `reserved-memory` size differs (upstream 0x10000000 vs card 0x38000000).
 - CPU cache properties present in the standalone DTB, absent in the card DTB.
 - `vrtc` and `system-suspend` nodes present only in the card DTB.
-- sd-emmc properties differ (upstream carries `sd-uhs-*` and a second
-  max-frequency; card DTB is more conservative).
+- sd-emmc properties differ: the card DTB carries `sd-uhs-sdr12/25/50/104`
+  and `max-frequency = <100000000>` on the Wi-Fi SDIO node; the standalone
+  (pinned upstream) has no `sd-uhs-*` properties and caps that node at
+  50 MHz, i.e. v1.0 is *more* conservative than the proven card DTB on the
+  Wi-Fi SDIO path. Watch the "Wi-Fi associates" checklist item with this in
+  mind (possible SDIO mode/throughput difference; non-fatal, since baseline
+  experiment 001 booted this same upstream-derived DT fine).
 - `memory@0` statically declares 2 GiB in both; boot firmware fixes up the
   observed ~2.878 GiB.
 
