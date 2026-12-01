@@ -1,0 +1,114 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+//
+// Magicsee IRON+ S912 / 3 GiB / 1 Gbit Ethernet
+// Stable standalone board device tree, v1.0.
+//
+// Base: mainline-style meson-gxm-q201.dts (pinned snapshot, see
+// config/linux-commit.txt).
+//
+// This is the canonical IRON+ device tree. It is the standalone successor
+// of the hardware-validated v0.2.2 overlay
+// (patches/iron-plus-prototype-v0.2-overlay.dts, validated on physical
+// hardware in experiments/007-gpu-confirmed.md and
+// experiments/008-ethernet-bt-confirmed.md). Its DT content is identical
+// to what the overlay applies; the overlay pipeline remains intact as the
+// bootstrap path from the official LibreELEC meson-gxm-q201.dtb and as a
+// regression reference. scripts/diff-board-vs-overlay.sh proves the two
+// paths produce the same DTB (modulo the model string).
+//
+// Hardware-validated changes relative to the Q201 base:
+//   - external RGMII Gigabit PHY on external_mdio, PHY reset GPIOZ_14
+//     (base Q201 describes an internal RMII PHY, wrong for this board)
+//   - QCA9377 Bluetooth on UART A, GPIOX_17, 32.768 kHz LPO, 2 Mbps, RTS/CTS
+//   - 950 mV software-modelled Mali supply for the existing GXM OPP table
+//
+// Deliberately NOT changed vs. the base (matches the validated overlay):
+//   - WLAN SDIO power/reset stays on GPIOX_6 as in the base
+//     meson-gx-p23x-q20x.dtsi; the historical IRON+ wiring coincides, and
+//     the v0.2.2 overlay intentionally left it untouched. GPIOs must be
+//     expressed symbolically via the upstream Meson GXL bindings: GPIOX_6
+//     is global GPIO 85 and GPIOX_17 is 96; hard-coding wrong offsets can
+//     accidentally reuse the Wi-Fi reset GPIO.
+//   - No memory@0 override: the base declares 2 GiB but the boot firmware
+//     fixes up the real 3 GiB at boot time (observed ~2.878 GB MemTotal).
+//     The v0.2 overlay draft's memory fragment was removed in v0.2.2 for
+//     exactly this reason; the standalone DTS must not reintroduce it.
+//
+// Important:
+//   The Mali regulator below is intentionally a *software model* of the
+//   already-powered VDD_EE/Mali rail. It has no GPIO and does not change a
+//   physical voltage. The GXM OPP table is 950 mV at all frequencies. It
+//   resolves Panfrost's missing-regulator -ENODEV; it is NOT evidence that
+//   the IRON+ board has a Linux-controllable 950 mV rail.
+//
+//   Ethernet PHY identity is deliberately generic: the kernel identifies
+//   the PHY from its MDIO ID. This was validated on hardware.
+
+/dts-v1/;
+
+#include <dt-bindings/gpio/meson-gxl-gpio.h>
+#include "meson-gxm-q201.dts"
+
+/ {
+	model = "Magicsee IRON+ S912 3GiB";
+	compatible = "magicsee,iron-plus", "amlogic,q201", "amlogic,s912",
+		     "amlogic,meson-gxm";
+
+	/*
+	 * Software model of the externally powered Mali rail; see header.
+	 */
+	vdd_mali_stub: regulator-vdd-mali-stub {
+		compatible = "regulator-fixed";
+		regulator-name = "VDD_MALI_STUB_0V95";
+		regulator-min-microvolt = <950000>;
+		regulator-max-microvolt = <950000>;
+		regulator-boot-on;
+		regulator-always-on;
+	};
+};
+
+/* External Gigabit PHY used by the IRON+ 1-Gbit configuration. */
+&ethmac {
+	status = "okay";
+	pinctrl-0 = <&eth_pins>;
+	pinctrl-names = "default";
+	phy-handle = <&ironplus_external_phy>;
+	amlogic,tx-delay-ns = <2>;
+	phy-mode = "rgmii";
+};
+
+&external_mdio {
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	ironplus_external_phy: ethernet-phy@0 {
+		/* Let the kernel identify the PHY from its MDIO ID. */
+		reg = <0>;
+		max-speed = <1000>;
+		reset-assert-us = <10000>;
+		reset-deassert-us = <80000>;
+		/* Historical IRON+ tree uses GPIOZ_14 for PHY reset. */
+		reset-gpios = <&gpio GPIOZ_14 GPIO_ACTIVE_LOW>;
+	};
+};
+
+/* QCA9377 Bluetooth half of the Fn-Link 8223A-SR module. */
+&uart_A {
+	status = "okay";
+	pinctrl-0 = <&uart_a_pins>, <&uart_a_cts_rts_pins>;
+	pinctrl-names = "default";
+	uart-has-rtscts;
+
+	bluetooth {
+		compatible = "qcom,qca9377-bt";
+		enable-gpios = <&gpio GPIOX_17 GPIO_ACTIVE_HIGH>;
+		max-speed = <2000000>;
+		clocks = <&wifi32k>;
+		clock-names = "lpo";
+	};
+};
+
+/* Bind the software-modelled rail to the existing GXM Mali node. */
+&mali {
+	mali-supply = <&vdd_mali_stub>;
+};
