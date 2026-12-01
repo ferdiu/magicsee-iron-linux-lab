@@ -26,7 +26,7 @@ Observed on the real IRON+ hardware:
 - QCA9377 SDIO Wi-Fi works and associates to an AP.
 - Ethernet: **fixed** by the v0.2.2 overlay's external RGMII PHY fragment.
 - Bluetooth: **fixed** by the v0.2.2 overlay's `uart_A` + QCA9377-BT fragment.
-- QCA9377 firmware loads, but ath10k reports no matching `board-2.bin`; Wi-Fi nevertheless works.
+- QCA9377 firmware loads; ath10k reports no matching `board-2.bin` entry — investigated (Phase 4 / experiment 010): the file ships **zero SDIO entries** upstream, so the generic `board.bin` fallback is used. Wi-Fi works; cosmetic warning.
 - GPU: **confirmed working**. The v0.2.2 overlay's fixed `mali-supply` regulator resolves the missing-regulator message, and Kodi renders through Panfrost/Mali-T820 via Mesa with no scheduler timeouts, page faults, or fatal init errors under sustained playback. The recurring `shader/tiler/l2 power transition timeout` log lines are a known-cosmetic Amlogic issue and are not addressable from this board's DT. See `experiments/007-gpu-confirmed.md`.
 - Known non-blocking issue: `meson-vdec`/`videobuf2` leaves decoder buffers active on stream stop/seek (`Couldn't find ref. frame`, `__vb2_queue_cancel` warning). Decoder-path bug, unrelated to GPU; tracked in `docs/ROADMAP.md`.
 
@@ -73,7 +73,10 @@ The compiler does **not** require a full kernel `defconfig`; it uses the Linux D
 4. v1.0 stable standalone board DTS (`patches/iron-plus.dts`) — built and proven
    semantically equivalent to the v0.2.2 overlay result; canonical artifact,
    overlay pipeline kept intact (009, pending hardware boot confirmation).
-5. QCA9377 board-data/calibration (`board-2.bin` warning).
+5. QCA9377 board-data/calibration (`board-2.bin` warning) — **investigated** (010):
+   no SDIO entry exists in upstream `board-2.bin` at all; generic `board.bin`
+   fallback in use. Only remaining option is extracting real module data from
+   stock Android firmware (Phase 6 dependency).
 6. Only much later: eMMC installation, if desired and recoverable.
 
 ## Important distinction

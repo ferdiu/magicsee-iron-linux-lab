@@ -47,10 +47,20 @@
 
 ## Phase 4 — QCA9377 board data
 
-- [ ] Identify why SDIO subsystem IDs are zero.
-- [ ] Inspect LibreELEC's ath10k board-2.bin contents.
-- [ ] Compare module/board calibration data with known QCA9377 boards.
-- [ ] Determine whether current Wi-Fi is falling back to OTP/default calibration.
+- [x] Identify why SDIO subsystem IDs are zero — moot: zeroed sub IDs are
+      cosmetic; even a perfect match would fail because the file has no SDIO
+      entry at all (`experiments/010-qca9377-board2-inspection.md`).
+- [x] Inspect LibreELEC's ath10k board-2.bin contents — 37 entries, all
+      `bus=pci,168c:0042`; zero SDIO; byte-identical to current upstream
+      linux-firmware (experiment 010, `scripts/inspect-board2.py`).
+- [x] Compare module/board calibration data with known QCA9377 boards —
+      the active fallback `board.bin` (generic QCA reference) matches none
+      of the 37 PCI payloads; no Fn-Link 8223A-SR data exists upstream.
+- [x] Determine whether current Wi-Fi is falling back to OTP/default
+      calibration — board data comes from generic `board.bin`; the `cal otp`
+      field is the separate pre-cal path and is expected on SDIO.
+- [ ] (Optional) Extract real Fn-Link 8223A-SR board data from stock Android
+      firmware (Phase 6 dependency) and add a proper SDIO board-2 entry.
 
 ## Phase 5 — GPU (DONE)
 
