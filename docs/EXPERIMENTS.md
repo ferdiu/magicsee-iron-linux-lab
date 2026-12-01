@@ -10,6 +10,7 @@
 | 006 | `patches/iron-plus-prototype-v0.2-overlay.dts` | v0.2.2 overlay structural fix (cell-size warnings) | DONE |
 | 007 | `patches/iron-plus-prototype-v0.2-overlay.dts` | GPU (Panfrost/Mali-T820) functional verification | DONE |
 | 008 | `patches/iron-plus-prototype-v0.2-overlay.dts` | Ethernet + Bluetooth hardware confirmation | DONE |
+| 009 | `patches/iron-plus.dts` | Stable standalone board DTS v1.0 (canonical) | BUILT / PENDING-HARDWARE |
 
 002/003 were never run as standalone boot tests: the combined v0.2.2 overlay
 was validated on hardware first (008), making them moot as bring-up vehicles.

@@ -40,8 +40,10 @@
       Ethernet, Bluetooth, Wi-Fi (008), GPU (007); baseline peripherals
       (HDMI/DRM, USB, IR, SD, eMMC detection) confirmed in Phase 0 and not
       regressed by the overlay.
-- [ ] Save a stable board-specific DTB and source DTS — i.e. fold the
-      validated v0.2.2 overlay fragments into a standalone IRON+ DTS.
+- [x] Save a stable board-specific DTB and source DTS — `patches/iron-plus.dts`
+      (v1.0) built and proven semantically equivalent to the validated v0.2.2
+      overlay result (`experiments/009-stable-board-dts.md`); hardware boot
+      confirmation pending, tracked there.
 
 ## Phase 4 — QCA9377 board data
 
@@ -83,7 +85,9 @@ For DTB-only experimentation we do **not** need `make defconfig`. A prior attemp
 - [x] Record Panfrost regulator message and GPU faults — regulator message
       resolved, GPU confirmed working under load, see
       `experiments/007-gpu-confirmed.md`.
-- [ ] Only after evidence, promote working parts into a stable board DTS.
+- [x] Only after evidence, promote working parts into a stable board DTS —
+      done as `patches/iron-plus.dts` v1.0 (see Phase 3 and
+      `experiments/009-stable-board-dts.md`); hardware boot pending.
 
 ## Known issues (non-blocking, not part of GPU/board-bring-up scope)
 

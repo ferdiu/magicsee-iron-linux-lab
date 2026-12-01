@@ -64,7 +64,9 @@ The compiler does **not** require a full kernel `defconfig`; it uses the Linux D
 2. BT-only / Ethernet-only standalone DTs (002/003) — never booted standalone;
    superseded by the combined v0.2.2 overlay, kept as regression-isolation material.
 3. v0.2.2 combined overlay — hardware-verified: Ethernet, Bluetooth, Wi-Fi (008), GPU (007).
-4. Next: fold validated overlay fragments into a stable standalone IRON+ board DTS.
+4. v1.0 stable standalone board DTS (`patches/iron-plus.dts`) — built and proven
+   semantically equivalent to the v0.2.2 overlay result; canonical artifact,
+   overlay pipeline kept intact (009, pending hardware boot confirmation).
 5. QCA9377 board-data/calibration (`board-2.bin` warning).
 6. Only much later: eMMC installation, if desired and recoverable.
 

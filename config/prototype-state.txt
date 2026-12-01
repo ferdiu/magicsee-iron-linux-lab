@@ -11,3 +11,10 @@ log spam is cosmetic (known Amlogic issue) and not addressable from this board's
 
 Known non-blocking issue: meson-vdec/videobuf2 stop_streaming leaves decoder buffers active on stream
 stop/seek ("Couldn't find ref. frame", __vb2_queue_cancel warning). Decoder-path bug, unrelated to GPU.
+
+2026-12-01 — v1.0 stable standalone board DTS (patches/iron-plus.dts) built.
+Semantic equivalence to the hardware-validated v0.2.2 overlay result proven
+(scripts/diff-board-vs-overlay.sh PASS; only model string differs). Standalone
+DTS is now the canonical artifact; overlay pipeline kept intact and working.
+Staging/rollback: scripts/stage-board-dtb.sh / rollback-uenv-v1.sh (SD-only).
+Hardware boot confirmation PENDING — tracked in experiments/009-stable-board-dts.md.
