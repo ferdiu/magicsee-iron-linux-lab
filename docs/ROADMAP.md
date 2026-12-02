@@ -82,8 +82,9 @@
       see `experiments/007-gpu-confirmed.md`).
 - [x] Validate Panfrost with actual Kodi rendering and GPU fault-free dmesg
       under sustained playback. `shader/tiler/l2 power transition timeout`
-      spam is cosmetic (known upstream/Amlogic issue) and intentionally left
-      as-is; it is not fixable from this board's DT.
+      spam on 12.2.1 was cosmetic (known upstream/Amlogic issue); it is
+      **gone on the LE 13 nightly (kernel 7.3.4)** — verified 2026-12-02
+      during HW playback (experiment 012 follow-up).
 
 ## Phase 6 — optional eMMC
 
@@ -142,21 +143,16 @@ For DTB-only experimentation we do **not** need `make defconfig`. A prior attemp
 - [x] `meson-vdec`/`videobuf2`: on stream stop/seek, `c8820000.video-codec`
       logs "Couldn't find ref. frame" / "Buffer N done but can't match
       offset", and `__vb2_queue_cancel` warns that `stop_streaming` left
-      decoder buffers in an active state. **User-visible impact confirmed:**
-      seeking causes green block corruption or a fully black frame (audio
-      unaffected). Root-caused to a known upstream `meson-vdec`
-      STREAMON/STREAMOFF session-lifecycle race — **confirmed 2026-12-02
-      (experiment 011) to be HW-decode-only: with hardware acceleration
-      disabled, seeking is flawless**; an in-flight fix series
-      exists but was reported by a LibreELEC/Amlogic kernel contributor to
-      regress seeking into a full hang, so it must **not** be backported at
-      this time. Decoder-path bug, unrelated to Panfrost/GPU; not fixable
-      from this board's DT. Full detail and source link in
-      `experiments/007-gpu-confirmed.md`.
-- [x] `meson-vdec` HEVC **10-bit (Main10)**: playback never starts and the
-      **whole SoC hangs** (SSH lost, hard reboot required) — confirmed on
-      hardware with a 1080p HEVC Main10 file (experiment 011). Software
-      decode works but stutters heavily (4×A53 too slow). Known upstream
-      GXL/GXM limitation; not fixable from DT/firmware. Mitigation: avoid
-      or transcode 10-bit HEVC content; keep HW accel enabled (8-bit
-      H.264/HEVC decode is fine).
+      decoder buffers in an active state. **User-visible impact confirmed
+      on 12.2.1 (kernel 6.16.0-rc3):** seeking causes green block
+      corruption or a fully black frame; root-caused to a known upstream
+      `meson-vdec` STREAMON/STREAMOFF session-lifecycle race, HW-decode-
+      only (SW decode flawless) — experiment 011. **VERIFIED FIXED on
+      LibreELEC 13 nightly 2026-11-13 (kernel 7.3.4):** seeking is smooth
+      with HW accel enabled and dmesg shows zero vdec/videobuf messages
+      during playback (experiment 012 follow-up, 2026-12-02).
+- [x] `meson-vdec` HEVC **10-bit (Main10)**: on 12.2.1, playback never
+      started and the **whole SoC hung** (experiment 011). **VERIFIED
+      FIXED on LibreELEC 13 nightly (kernel 7.3.4):** the same problematic
+      10-bit file plays perfectly with HW acceleration enabled; cpu-thermal
+      58 °C while playing (experiment 012 follow-up, 2026-12-02).

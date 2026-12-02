@@ -83,6 +83,18 @@ Validated on hardware (SSH), kernel **7.3.4** (up from 6.16.0-rc3):
 device; if it reproduces, it remains an upstream meson-vdec limitation,
 not a DT issue.
 
+### Follow-up 2026-12-02 (user at device): meson-vdec issues FIXED on LE 13
+
+- The 10-bit HEVC Main10 video that hard-hung the SoC on 12.2.1
+  (experiment 011) **plays perfectly with HW acceleration enabled**.
+- Seeking in video works smoothly (the stop/seek green-block/black-frame
+  corruption is gone).
+- dmesg confirms it: **zero** `meson-vdec`/`videobuf2` messages while
+  playing, and the Panfrost `shader/tiler/l2 power transition timeout`
+  spam is also gone on kernel 7.3.4 (only one-time boot init lines match).
+- Thermals while playing: `cpu-thermal` 58 °C, CPU at 1.512 GHz — healthy
+  for a fanless box under HW decode.
+
 ## Rollback (validated path)
 
 Drop `LibreELEC-AMLGX.aarch64-12.2.1-box.img.gz` (sha256-verified local

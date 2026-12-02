@@ -14,7 +14,7 @@
 | 010 | n/a (offline firmware analysis) | QCA9377 board-2.bin contents (Phase 4) | DONE |
 | 011 | n/a (live diagnostics + backup analysis) | HEVC 10-bit HW decode hangs SoC / meson-vdec root cause | DONE |
 | 013 | legacy CoreELEC `gxm_q201_3g_1gbit.dts` | GPIOZ_4/5 + legacy timing/calibration analysis (no DT change) | DONE |
-| 012 | SD card (LibreELEC 13 nightly 2026-11-13, kernel 7.3.4) | LE 13 probe via `/storage/.update` (preserves DTB staging + /storage) | BOOT OK, NO REGRESSION |
+| 012 | SD card (LibreELEC 13 nightly 2026-11-13, kernel 7.3.4) | LE 13 probe via `/storage/.update` (preserves DTB staging + /storage) | BOOT OK, NO REGRESSION — meson-vdec issues FIXED |
 | 014 | stock eMMC backup (offline) | Fn-Link 8223A-SR board data extraction + SDIO board-2 candidate | VALIDATED + PERSISTENT |
 
 002/003 were never run as standalone boot tests: the combined v0.2.2 overlay
