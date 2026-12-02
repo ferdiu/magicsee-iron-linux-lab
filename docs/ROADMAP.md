@@ -140,3 +140,10 @@ For DTB-only experimentation we do **not** need `make defconfig`. A prior attemp
       this time. Decoder-path bug, unrelated to Panfrost/GPU; not fixable
       from this board's DT. Full detail and source link in
       `experiments/007-gpu-confirmed.md`.
+- [x] `meson-vdec` HEVC **10-bit (Main10)**: playback never starts and the
+      **whole SoC hangs** (SSH lost, hard reboot required) — confirmed on
+      hardware with a 1080p HEVC Main10 file (experiment 011). Software
+      decode works but stutters heavily (4×A53 too slow). Known upstream
+      GXL/GXM limitation; not fixable from DT/firmware. Mitigation: avoid
+      or transcode 10-bit HEVC content; keep HW accel enabled (8-bit
+      H.264/HEVC decode is fine).
