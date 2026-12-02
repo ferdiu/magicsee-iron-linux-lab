@@ -106,7 +106,27 @@ For DTB-only experimentation we do **not** need `make defconfig`. A prior attemp
       done as `patches/iron-plus.dts` v1.0 (see Phase 3 and
       `experiments/009-stable-board-dts.md`); hardware boot pending.
 
+## Phase 7 — image polish (optional)
+
+- [ ] Mask `display.service` by default in the deployed SD image (it drives
+      TM16xx front-panel displays; the IRON+ has none — confirmed from the
+      stock Android DTB, which has no TM16xx node — so the boot-time FAIL is
+      cosmetic). Manually masked on the current card 2026-12-02 via
+      `systemctl mask display.service`; make it part of the staging scripts
+      so a freshly written card gets it automatically.
+- [ ] Add `gpio-leds` nodes for the two status LEDs described by the stock
+      Android DTB `sysled` node (`led_gpio = <0x35 0x4a 0x00>`,
+      `led_gpio_1 = <0x36 0x09 0x01>` — decode the Amlogic GPIO encoding into
+      proper specifiers; source: eMMC backup DTBs at offsets 0x2800000 /
+      0x2840000, see `experiments/` notes or `docs/BACKUP.md`).
+
 ## Known issues (non-blocking, not part of GPU/board-bring-up scope)
+
+- [x] `display.service` FAIL at boot: cosmetic — the IRON+ has no TM16xx
+      front-panel display (confirmed in the stock Android DTB from the eMMC
+      backup), so the generic LibreELEC TM16xx service can never bind.
+      Worked around by masking the service; permanent fix tracked in
+      Phase 7.
 
 - [x] `meson-vdec`/`videobuf2`: on stream stop/seek, `c8820000.video-codec`
       logs "Couldn't find ref. frame" / "Buffer N done but can't match
