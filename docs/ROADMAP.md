@@ -83,7 +83,7 @@
 - [x] Validate Panfrost with actual Kodi rendering and GPU fault-free dmesg
       under sustained playback. `shader/tiler/l2 power transition timeout`
       spam on 12.2.1 was cosmetic (known upstream/Amlogic issue); it is
-      **gone on the LE 13 nightly (kernel 7.3.4)** — verified 2026-12-02
+      **gone on LibreELEC-Amlogic.aarch64-13.0-nightly-20261113-23b6180 (kernel 7.3.4)** — verified 2026-12-02
       during HW playback (experiment 012 follow-up).
 
 ## Phase 6 — optional eMMC
@@ -120,6 +120,14 @@ For DTB-only experimentation we do **not** need `make defconfig`. A prior attemp
 
 ## Phase 7 — image polish (optional)
 
+- [x] IR remote support — root-caused and fixed on LE 13 nightly
+      (experiment 015): full NEC scancode table for the Magicsee N5-style
+      remote captured on hardware; Kodi silently drops several extended
+      evdev keycodes, so those buttons map to letter keys bound in a
+      custom Kodi keymap. Automated install for fresh cards:
+      `scripts/install-remote-config.sh` (rc_maps.cfg + keytable +
+      userdata keymap).
+
 - [ ] Mask `display.service` by default in the deployed SD image (it drives
       TM16xx front-panel displays; the IRON+ has none — confirmed from the
       stock Android DTB, which has no TM16xx node — so the boot-time FAIL is
@@ -153,6 +161,6 @@ For DTB-only experimentation we do **not** need `make defconfig`. A prior attemp
       during playback (experiment 012 follow-up, 2026-12-02).
 - [x] `meson-vdec` HEVC **10-bit (Main10)**: on 12.2.1, playback never
       started and the **whole SoC hung** (experiment 011). **VERIFIED
-      FIXED on LibreELEC 13 nightly (kernel 7.3.4):** the same problematic
+      FIXED on LibreELEC-Amlogic.aarch64-13.0-nightly-20261113-23b6180 (kernel 7.3.4):** the same problematic
       10-bit file plays perfectly with HW acceleration enabled; cpu-thermal
       58 °C while playing (experiment 012 follow-up, 2026-12-02).

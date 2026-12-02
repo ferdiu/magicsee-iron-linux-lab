@@ -1,0 +1,18 @@
+<!-- Custom Kodi keymap for the Magicsee IRON+ remote (experiments/015-remote-keymap.md).
+     Kodi on LibreELEC drops several extended evdev keycodes (KEY_HOMEPAGE,
+     KEY_INFO, KEY_RED, KEY_AUDIO, KEY_GREEN, KEY_FAVORITES, KEY_LANGUAGE)
+     silently in its libinput/xkb layer, so the IR keytable maps those remote
+     buttons to plain letter keys instead, bound here to Kodi actions. -->
+<keymap>
+  <global>
+    <keyboard>
+      <h>ActivateWindow(Home)</h>              <!-- remote home button -->
+      <i>Info</i>                              <!-- remote cursor/icon button -->
+      <a>ActivateWindow(AddonBrowser)</a>      <!-- remote red app button -->
+      <m>ActivateWindow(Music)</m>             <!-- remote green music button -->
+      <v>ActivateWindow(Videos)</v>            <!-- remote yellow movie button -->
+      <f>ActivateWindow(FavouritesBrowser)</f> <!-- remote blue favorites button -->
+      <l>AudioNextLanguage</l>                 <!-- remote world button -->
+    </keyboard>
+  </global>
+</keymap>
