@@ -2,6 +2,8 @@ artifacts/images/*
 !artifacts/images/.gitkeep
 artifacts/dtb/*
 !artifacts/dtb/.gitkeep
+artifacts/backups/*
+!artifacts/backups/.gitkeep
 *.decoded.dts
 *.log
 *.bak.*

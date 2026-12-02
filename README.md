@@ -64,6 +64,16 @@ For source-only DT experiments:
 
 The compiler does **not** require a full kernel `defconfig`; it uses the Linux DTS source/includes directly. This avoids the sparse-checkout/Kconfig problem encountered during the first attempt.
 
+## Stock eMMC backup
+
+With the box booted from SD and reachable over SSH, a read-only full backup of the internal eMMC (boot partitions + full user area, with checksums and metadata) is:
+
+```bash
+./scripts/backup-emmc.sh          # defaults root@10.20.1.204, see docs/BACKUP.md
+```
+
+Nothing is written to the eMMC. Details in `docs/BACKUP.md`.
+
 ## Experiment status
 
 1. `001-modern-q201-baseline` — DONE.
