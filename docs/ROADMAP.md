@@ -41,9 +41,9 @@
       (HDMI/DRM, USB, IR, SD, eMMC detection) confirmed in Phase 0 and not
       regressed by the overlay.
 - [x] Save a stable board-specific DTB and source DTS — `patches/iron-plus.dts`
-      (v1.0) built and proven semantically equivalent to the validated v0.2.2
-      overlay result (`experiments/009-stable-board-dts.md`); hardware boot
-      confirmation pending, tracked there.
+      (v1.0), proven semantically equivalent to the validated v0.2.2 overlay
+      result and hardware-verified 2026-12-02
+      (`experiments/009-stable-board-dts.md`).
 
 ## Phase 4 — QCA9377 board data
 
@@ -104,7 +104,7 @@ For DTB-only experimentation we do **not** need `make defconfig`. A prior attemp
       `experiments/007-gpu-confirmed.md`.
 - [x] Only after evidence, promote working parts into a stable board DTS —
       done as `patches/iron-plus.dts` v1.0 (see Phase 3 and
-      `experiments/009-stable-board-dts.md`); hardware boot pending.
+      `experiments/009-stable-board-dts.md`); hardware-verified 2026-12-02.
 
 ## Phase 7 — image polish (optional)
 

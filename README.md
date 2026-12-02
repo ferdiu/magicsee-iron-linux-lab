@@ -6,11 +6,12 @@ A reproducible research/bring-up repository for running modern Linux/LibreELEC o
 
 ## Current state (2026-09-20, updated 2026-12-01)
 
-**2026-12-01 update:** the stable standalone board DTS v1.0
-(`patches/iron-plus.dts`) is built and proven semantically equivalent to the
-validated v0.2.2 overlay result (`experiments/009-stable-board-dts.md`);
-it is now the canonical artifact (overlay pipeline kept intact). Hardware
-boot confirmation of the standalone DTB is pending.
+**2026-12-02 update:** the stable standalone board DTS v1.0
+(`patches/iron-plus.dts`) is built, proven semantically equivalent to the
+validated v0.2.2 overlay result, and **hardware-verified** (full checklist
+in `experiments/009-stable-board-dts.md`: 1 Gbit Ethernet, BT `hci0`,
+Wi-Fi associated, Panfrost GL_RENDERER, MemTotal ~2.88 GB). It is now the
+canonical artifact; the overlay pipeline is kept intact.
 
 The exact retail target is historically represented by the CoreELEC Amlogic device tree `gxm_q201_3g_1gbit.dts`. We have successfully booted the **official LibreELEC 12.2.1 AMLGX box image** from microSD using the modern upstream-style `meson-gxm-q201.dtb`, with the internal eMMC left untouched.
 
@@ -80,9 +81,9 @@ Nothing is written to the eMMC. Details in `docs/BACKUP.md`.
 2. BT-only / Ethernet-only standalone DTs (002/003) — never booted standalone;
    superseded by the combined v0.2.2 overlay, kept as regression-isolation material.
 3. v0.2.2 combined overlay — hardware-verified: Ethernet, Bluetooth, Wi-Fi (008), GPU (007).
-4. v1.0 stable standalone board DTS (`patches/iron-plus.dts`) — built and proven
-   semantically equivalent to the v0.2.2 overlay result; canonical artifact,
-   overlay pipeline kept intact (009, pending hardware boot confirmation).
+4. v1.0 stable standalone board DTS (`patches/iron-plus.dts`) — built, proven
+   semantically equivalent to the v0.2.2 overlay result, and hardware-verified
+   2026-12-02 (009). Canonical artifact; overlay pipeline kept intact.
 5. QCA9377 board-data/calibration (`board-2.bin` warning) — **investigated** (010):
    no SDIO entry exists in upstream `board-2.bin` at all; generic `board.bin`
    fallback in use. Only remaining option is extracting real module data from

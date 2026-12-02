@@ -18,3 +18,9 @@ Semantic equivalence to the hardware-validated v0.2.2 overlay result proven
 DTS is now the canonical artifact; overlay pipeline kept intact and working.
 Staging/rollback: scripts/stage-board-dtb.sh / rollback-uenv-v1.sh (SD-only).
 Hardware boot confirmation PENDING — tracked in experiments/009-stable-board-dts.md.
+
+2026-12-02 — v1.0 stable standalone board DTS hardware-verified (experiment
+009, full checklist PASS: model string, MemTotal ~2.88 GB, 1 Gbit Ethernet,
+hci0, Wi-Fi associated, GL_RENDERER=Mali-T820 (Panfrost), zero GPU errors,
+baseline peripherals unregressed). Phase 3 complete. patches/iron-plus.dts
+is the canonical board DT; overlay pipeline intact. ROADMAP Phase 3 done.

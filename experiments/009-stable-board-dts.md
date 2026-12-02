@@ -61,11 +61,33 @@ present during baseline experiment 001, but the boot test must watch them:
 
 ## Deployment status
 
-PENDING-HARDWARE. Stage with:
+DONE — hardware-verified 2026-12-02 on the physical IRON+ (boot from SD,
+SSH diagnostics). Results:
+
+- Boots to Kodi from SD; `/proc/device-tree/model` =
+  `Magicsee IRON+ S912 3GiB` (v1.0 string, prototype label dropped).
+- `MemTotal` = 2,875,256 kB (~2.88 GB): boot-time memory fixup unaffected
+  by the reserved-memory provenance difference.
+- Kernel unchanged: 6.16.0-rc3.
+- Ethernet: link up, 1000 Mb/s, detected.
+- Bluetooth: `hci0` present (Primary, UART).
+- Wi-Fi: `wlan0` powered and associated (5.56 GHz, −49 dBm); verified with
+  Ethernet unplugged. Cosmetic `board-2.bin` warning persists as expected
+  (experiment 010: cosmetic, generic `board.bin` fallback in use).
+- GPU: `GL_RENDERER = Mali-T820 (Panfrost)`; zero GPU scheduler timeouts,
+  page faults, resets, or fatal init errors in dmesg.
+- Baseline peripherals unregressed: HDMI/DRM (card0=meson, card1=panfrost,
+  renderD128), IR, USB, SD (mmcblk0), eMMC detected (mmcblk1, untouched).
+- No new dmesg errors beyond the known-cosmetic Mali power-transition
+  timeouts and the known meson-vdec issue. No MACs/BSSIDs/serials recorded.
+
+Deployment was: `./scripts/stage-board-dtb.sh /run/media/$USER/LIBREELEC` +
+`sync` on the 12.2.1 card (uEnv backup `uEnv.ini.q201-working-v1` taken,
+previous staged DTB preserved, rollback path unused).
+
+Reproduce (canonical path):
 
 ```bash
-./scripts/build-and-stage-prototype-v0.2.sh /run/media/$USER/LIBREELEC   # overlay path (still supported)
-# or the new canonical path:
 ./scripts/compile-dtb.sh patches/iron-plus.dts
 ./scripts/diff-board-vs-overlay.sh        # equivalence gate (should PASS)
 ./scripts/stage-board-dtb.sh /run/media/$USER/LIBREELEC
@@ -75,25 +97,19 @@ sync
 Rollback at any time: `./scripts/rollback-uenv-v1.sh /run/media/$USER/LIBREELEC`
 (repoints uEnv.ini to the previously selected DTB; all DTBs remain on the card).
 
-## Boot-verification checklist (for the hardware test)
+## Boot-verification checklist (executed 2026-12-02)
 
-- [ ] Boots to Kodi from SD.
-- [ ] `cat /proc/device-tree/model` → `Magicsee IRON+ S912 3GiB`.
-- [ ] `MemTotal` ≈ 2.878 GB (confirms boot-time memory fixup unaffected by
-      the reserved-memory provenance difference).
-- [ ] Ethernet: link up and traffic (external RGMII PHY, as in 008).
-- [ ] Bluetooth: `hci0` present / enumerates (as in 008).
-- [ ] Wi-Fi: associates to an AP (as in 008; ath10k board-2.bin warning
-      still expected — Phase 4 territory).
-- [ ] GPU: Kodi log shows `GL_RENDERER = Mali-T820 (Panfrost)`; no scheduler
-      timeouts/page faults in dmesg (as in 007).
-- [ ] Baseline peripherals unregressed: HDMI/DRM, USB, IR, SD, eMMC
+- [x] Boots to Kodi from SD.
+- [x] `cat /proc/device-tree/model` → `Magicsee IRON+ S912 3GiB`.
+- [x] `MemTotal` ≈ 2.878 GB (boot-time fixup unaffected by the
+      reserved-memory provenance difference).
+- [x] Ethernet: link up, 1000 Mb/s (external RGMII PHY, as in 008).
+- [x] Bluetooth: `hci0` present (as in 008).
+- [x] Wi-Fi: associates (5.56 GHz, −49 dBm, Ethernet unplugged); cosmetic
+      ath10k board-2.bin warning as expected (experiment 010).
+- [x] GPU: `GL_RENDERER = Mali-T820 (Panfrost)`; no scheduler
+      timeouts/page faults/resets/fatal init errors in dmesg (as in 007).
+- [x] Baseline peripherals unregressed: HDMI/DRM, USB, IR, SD, eMMC
       detection (eMMC detection only — never written).
-- [ ] dmesg shows no new errors beyond the known-cosmetic Mali
+- [x] dmesg shows no new errors beyond the known-cosmetic Mali
       power-transition-timeout spam and the known meson-vdec issue.
-
-Do not record MAC addresses, BSSIDs, or serial numbers in the results.
-
-On success: flip this experiment to DONE, check ROADMAP Phase 3 fully, and
-update README/prototype-state. On failure: roll back via the uEnv backup,
-record findings here, do not mark done.
