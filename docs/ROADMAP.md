@@ -134,7 +134,9 @@ For DTB-only experimentation we do **not** need `make defconfig`. A prior attemp
       decoder buffers in an active state. **User-visible impact confirmed:**
       seeking causes green block corruption or a fully black frame (audio
       unaffected). Root-caused to a known upstream `meson-vdec`
-      STREAMON/STREAMOFF session-lifecycle race; an in-flight fix series
+      STREAMON/STREAMOFF session-lifecycle race — **confirmed 2026-12-02
+      (experiment 011) to be HW-decode-only: with hardware acceleration
+      disabled, seeking is flawless**; an in-flight fix series
       exists but was reported by a LibreELEC/Amlogic kernel contributor to
       regress seeking into a full hang, so it must **not** be backported at
       this time. Decoder-path bug, unrelated to Panfrost/GPU; not fixable

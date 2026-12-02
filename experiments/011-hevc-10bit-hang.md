@@ -26,6 +26,11 @@ Sample file: `Another.Simple.Favor.2025.1080p.WEB-DL.DDP5.1.x265` —
    acceleration" OFF → the same file plays (software decode), with heavy
    stuttering (4×Cortex-A53 is too slow for HEVC Main10 1080p). HW accel
    ON → hang. Hypothesis confirmed.
+5. **Bonus finding (user, hardware)**: with HW accel OFF, **seeking works
+   perfectly too** — no green frames, no black frames. This proves the
+   seek corruption (symptom 1) is also entirely a `meson-vdec` hardware
+   decode problem (the STREAMON/STREAMOFF race only exists in the HW path);
+   the software decode path is clean.
 
 ## Related but separate
 
@@ -40,6 +45,10 @@ Sample file: `Another.Simple.Favor.2025.1080p.WEB-DL.DDP5.1.x265` —
 
 ## Conclusions / options
 
+- **Every observed playback problem (seek corruption AND 10-bit hangs) is
+  confined to the hardware decoder (`meson-vdec`).** With HW accel off,
+  playback and seeking are both flawless — the only cost is CPU (stutter
+  on 10-bit HEVC 1080p; fine for lighter content).
 - 10-bit HEVC HW decode is unusable on GXM mainline today; not fixable
   from DT or firmware. Options (decision pending with user):
   a. Keep HW accel on; avoid/re-encode/transcode 10-bit HEVC files.
