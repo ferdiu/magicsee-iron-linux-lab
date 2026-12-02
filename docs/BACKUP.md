@@ -56,6 +56,7 @@ are.
 ## Restoring
 
 Restore/un-brick procedure: **`docs/RESTORE.md`** (writes to eMMC — Phase 6
-scope, recovery only). In short: boot from the SD card, verify checksums,
-stream the image back to `/dev/mmcblk1`; the boot0/boot1 restore is only
-needed if the early bootloader was damaged.
+scope, recovery only; **neither restore path has been tested on hardware
+yet**). In short: boot from the SD card, verify checksums, stream the image
+back to `/dev/mmcblk1`; the boot0/boot1 restore is only needed if the early
+bootloader was damaged.

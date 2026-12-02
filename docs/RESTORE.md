@@ -3,6 +3,14 @@
 How to return the IRON+ to its stock Android state using the images produced
 by `scripts/backup-emmc.sh` (see `docs/BACKUP.md`).
 
+> ⚠️ **UNTESTED — read this first.** Neither restore path below has ever been
+> executed on real hardware. The backup itself is verified (checksums match,
+> archive integrity OK), but the *restore* procedure is theoretical until
+> proven. Do not rely on it as your only safety net: keep a known-good
+> bootable SD card at all times, and prefer testing a restore *before* you
+> actually need it (e.g. restore immediately after a backup, while the box
+> is still working — the result should be an unchanged stock system).
+>
 > ⚠️ **This procedure WRITES to the internal eMMC.** It exists for recovery
 > (un-brick) and for a deliberate return-to-stock. It is Phase 6 territory:
 > do not run it as part of normal SD-card experimentation.

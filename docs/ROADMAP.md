@@ -80,7 +80,9 @@
       checksums + metadata): `scripts/backup-emmc.sh`, first backup
       2026-12-02 in `artifacts/backups/` (raw sha256
       `c0de7dfdabc5052376d787d3bdbff2f89bb79513e29e73f14d3544dbdc0a0160`).
-- [x] Documented restore/un-brick procedure: `docs/RESTORE.md`.
+- [x] Documented restore/un-brick procedure: `docs/RESTORE.md`
+      (**untested** — needs a deliberate restore-test while the box is
+      still healthy before it can be trusted).
 - [ ] Obtain/recover exact stock Android firmware for this board revision.
 - [ ] Determine safe recovery path.
 - [ ] Only after SD boot is stable, investigate eMMC installation.
