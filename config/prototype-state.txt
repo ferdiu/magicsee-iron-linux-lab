@@ -19,7 +19,7 @@ DTS is now the canonical artifact; overlay pipeline kept intact and working.
 Staging/rollback: scripts/stage-board-dtb.sh / rollback-uenv-v1.sh (SD-only).
 Hardware-verified 2026-12-02 (experiments/009-stable-board-dts.md).
 
-2026-12-02 — LibreELEC 13 probe: nightly 2026-11-13 (target renamed
+2026-12-02 — LibreELEC 13 probe: LibreELEC-Amlogic.aarch64-13.0-nightly-20261113-23b6180 (target renamed
 AMLGX -> Amlogic) flashed via /storage/.update on the known-good card;
 BOOT OK on kernel 7.3.4 with the v1.0 DTB, Ethernet 1 Gbit, Wi-Fi with
 persistent Fn-Link board-2 entry (experiments/014), BT hci0, Panfrost

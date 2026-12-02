@@ -13,6 +13,15 @@ in `experiments/009-stable-board-dts.md`: 1 Gbit Ethernet, BT `hci0`,
 Wi-Fi associated, Panfrost GL_RENDERER, MemTotal ~2.88 GB). It is now the
 canonical artifact; the overlay pipeline is kept intact.
 
+**2026-12-02 (evening):** LibreELEC 13 probe — the box is now running
+**LibreELEC-Amlogic.aarch64-13.0-nightly-20261113-23b6180** (kernel 7.3.4,
+flashed via `/storage/.update` while preserving the staged v1.0 DTB and
+`/storage`). Everything validated working: Ethernet, Wi-Fi (with the
+persistent Fn-Link board-2 entry from experiment 014), Bluetooth, Panfrost,
+and — most importantly — **both confirmed meson-vdec bugs are fixed**
+(seek corruption + 10-bit HEVC SoC hang), with a clean dmesg and the
+Panfrost log spam gone. Details in `experiments/012-nightly-probe.md`.
+
 The exact retail target is historically represented by the CoreELEC Amlogic device tree `gxm_q201_3g_1gbit.dts`. We have successfully booted the **official LibreELEC 12.2.1 AMLGX box image** from microSD using the modern upstream-style `meson-gxm-q201.dtb`, with the internal eMMC left untouched.
 
 Observed on the real IRON+ hardware:

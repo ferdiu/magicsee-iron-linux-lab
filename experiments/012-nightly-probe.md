@@ -83,7 +83,7 @@ Validated on hardware (SSH), kernel **7.3.4** (up from 6.16.0-rc3):
 device; if it reproduces, it remains an upstream meson-vdec limitation,
 not a DT issue.
 
-### Follow-up 2026-12-02 (user at device): meson-vdec issues FIXED on LE 13
+### Follow-up 2026-12-02 (user at device): meson-vdec issues FIXED on LibreELEC-Amlogic.aarch64-13.0-nightly-20261113-23b6180
 
 - The 10-bit HEVC Main10 video that hard-hung the SoC on 12.2.1
   (experiment 011) **plays perfectly with HW acceleration enabled**.
