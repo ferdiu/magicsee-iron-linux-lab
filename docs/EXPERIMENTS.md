@@ -14,7 +14,7 @@
 | 010 | n/a (offline firmware analysis) | QCA9377 board-2.bin contents (Phase 4) | DONE |
 | 011 | n/a (live diagnostics + backup analysis) | HEVC 10-bit HW decode hangs SoC / meson-vdec root cause | DONE |
 | 013 | legacy CoreELEC `gxm_q201_3g_1gbit.dts` | GPIOZ_4/5 + legacy timing/calibration analysis (no DT change) | DONE |
-| 014 | stock eMMC backup (offline) | Fn-Link 8223A-SR board data extraction + SDIO board-2 candidate | CANDIDATE / NOT INSTALLED |
+| 014 | stock eMMC backup (offline) | Fn-Link 8223A-SR board data extraction + SDIO board-2 candidate | VALIDATED (runtime install) |
 
 002/003 were never run as standalone boot tests: the combined v0.2.2 overlay
 was validated on hardware first (008), making them moot as bring-up vehicles.

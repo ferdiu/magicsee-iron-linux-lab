@@ -73,12 +73,54 @@ BDF payload.
 
 ## Status
 
-CANDIDATE BUILT / NOT INSTALLED. Installation is a separate experiment:
-the system `board-2.bin` lives on the read-only base image
-(`/usr/lib/kernel-overlays/base/lib/firmware/…`), so the candidate must be
-installed via a firmware overlay on the SD card (exact LibreELEC overlay
-path to be determined) and validated on hardware (watch for Wi-Fi still
-associating plus the board-2 warning disappearing). Given that the warning
-is cosmetic and Wi-Fi works, this is optional polish — not a blocker.
+VALIDATED ON HARDWARE (2026-12-02), runtime-only install.
+
+Three driver-enforced format details were discovered iteratively
+(ath10k `core.c`, `ath10k_core_fetch_board_data_api_n` /
+`ath10k_core_search_bd` / `ath10k_core_parse_bd_ie_board`):
+
+1. The board-2 magic is a **20-byte field**: `"QCA-ATH10K-BOARD\x00"`
+   padded to 20 bytes with `'m'` (0x6d) characters — the driver compares
+   all 20 bytes (`found invalid board magic` otherwise).
+2. There is **no version field**: after the magic come nested
+   `ath10k_fw_ie {u32 id; u32 len; data}` TLVs — outer BOARD IE (id 0)
+   wrapping a BOARD_NAME IE (id 0) and a BOARD_DATA IE (id 1). The
+   BOARD_DATA payload is the **full 8124-byte stock BDF including its own
+   4-byte checksum header** (identical in structure to every linux-firmware
+   board-2 entry and to the standalone `board.bin` fallback).
+3. The BOARD_NAME length must equal `strlen()` of the boardname the driver
+   constructs — **without** trailing NUL (driver does
+   `board_ie_len != strlen(boardname) → no match`). Name padded to 4 bytes
+   with `'m'`.
+
+Validation on the box (LibreELEC 12.2.1, kernel 6.16.0-rc3, runtime
+`firmware_class` path override + `modprobe -r ath10k_sdio` reload):
+
+- `board_file api 2 bmi_id N/A crc32 4d21ca03` — the SDIO entry was found
+  and its data accepted (previously `api 1 ... crc32 544289f7` = generic
+  `board.bin` fallback, with the "failed to fetch board data" warning).
+- Wi-Fi still authenticates/associates and passes traffic (5 GHz, gateway
+  ping OK) — Fn-Link-specific calibration is now loaded instead of the
+  generic tables.
+- Cleanup done afterwards: firmware path override reset, test files
+  removed from the box (nothing persists; a reboot or module reload
+  reverts to the generic `board.bin`).
+
+## Persistence options (not yet applied)
+
+The override used above is volatile. Permanent options, in order of
+preference:
+
+1. A LibreELEC user firmware overlay (e.g. under
+   `/storage/.config/kernel-overlays/...` mirroring
+   `/usr/lib/kernel-overlays/base/lib/firmware/ath10k/QCA9377/hw1.0/`)
+   that prepends a board-2.bin containing our SDIO entry **concatenated
+   with the 37 upstream PCI entries** (replacing the file entirely would
+   only remove entries other hardware doesn't need here, but keep parity
+   anyway).
+2. Setting `firmware_class.path` persistently via kernel command line in
+   `uEnv.ini` on the SD card (`firmware_class.path=/storage/firmware`).
+
+Either is a follow-up experiment; the current SD card is untouched.
 
 No DT change. No MACs/BSSIDs/serials recorded.
