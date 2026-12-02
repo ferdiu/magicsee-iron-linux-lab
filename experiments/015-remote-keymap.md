@@ -83,15 +83,6 @@ power, arrows, OK, volume, digits, delete-char, transport keys.
 ## Notes
 
 - No MACs/BSSIDs/serials recorded. SD-only change; eMMC untouched.
-- Unrelated side experiment: Firefox via the `tools.flatpak` addon
-  renders artifact-free only with `gfx.webrender.software=true`
-  (software WebRender — the GPU path shows blank/black areas under the
-  nested labwc Wayland session on Panfrost); slow on 4×A53 as expected.
-  Profile override written to the flatpak Firefox profile's `user.js`.
-- Chromium (flatpak) GPU acceleration was investigated the same day and
-  is **not viable** on Mali-T820: with `--ignore-gpu-blocklist
-  --enable-gpu`, both `--use-gl=egl` and `--use-angle=gles-egl` load
-  Panfrost but hit kernel `js fault, status=INSTR_INVALID_ENC` faults, so
-  Chromium self-disables GL (`use-gl=disabled`) and falls back to CPU
-  compositing. Reverted to stock launch args; both browsers effectively
-  run software rendering (usable, slow).
+- Browser side-experiment moved to `experiments/016-browser-gpu.md`
+  (Firefox software WebRender fix; Chromium GPU accel investigated and
+  found not viable on Mali-T820).
