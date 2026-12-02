@@ -76,6 +76,11 @@
 
 ## Phase 6 — optional eMMC
 
+- [x] Read-only backup of the stock eMMC (boot0/boot1 + full user area,
+      checksums + metadata): `scripts/backup-emmc.sh`, first backup
+      2026-12-02 in `artifacts/backups/` (raw sha256
+      `c0de7dfdabc5052376d787d3bdbff2f89bb79513e29e73f14d3544dbdc0a0160`).
+- [x] Documented restore/un-brick procedure: `docs/RESTORE.md`.
 - [ ] Obtain/recover exact stock Android firmware for this board revision.
 - [ ] Determine safe recovery path.
 - [ ] Only after SD boot is stable, investigate eMMC installation.

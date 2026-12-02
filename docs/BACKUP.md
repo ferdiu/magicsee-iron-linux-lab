@@ -55,6 +55,7 @@ are.
 
 ## Restoring
 
-Not covered here and **out of scope for the current lab phase** — writing to
-the eMMC is a Phase 6 decision with its own recovery-path analysis
-(`docs/ROADMAP.md`). Do not dd anything back without that analysis.
+Restore/un-brick procedure: **`docs/RESTORE.md`** (writes to eMMC — Phase 6
+scope, recovery only). In short: boot from the SD card, verify checksums,
+stream the image back to `/dev/mmcblk1`; the boot0/boot1 restore is only
+needed if the early bootloader was damaged.
