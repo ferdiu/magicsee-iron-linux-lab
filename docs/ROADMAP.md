@@ -59,8 +59,19 @@
 - [x] Determine whether current Wi-Fi is falling back to OTP/default
       calibration — board data comes from generic `board.bin`; the `cal otp`
       field is the separate pre-cal path and is expected on SDIO.
-- [ ] (Optional) Extract real Fn-Link 8223A-SR board data from stock Android
-      firmware (Phase 6 dependency) and add a proper SDIO board-2 entry.
+- [x] (Optional) Extract real Fn-Link 8223A-SR board data from stock Android
+      firmware (Phase 6 dependency) and add a proper SDIO board-2 entry —
+      done (`experiments/014-stock-bdf-extraction.md`): stock
+      `bdwlan30.bin` (8124 B, genuine Fn-Link calibration, 940 bytes
+      different from the generic fallback) recovered from `/system` of the
+      eMMC backup; ath10k board-2 format pinned down against the driver
+      source; SDIO entry validated on hardware (`board_file api 2`,
+      Wi-Fi associates + passes traffic); installed persistently via the
+      official LibreELEC user-firmware mechanism
+      (`/storage/.config/firmware/ath10k/QCA9377/hw1.0/board-2.bin`,
+      combined with the 37 upstream PCI entries) and re-verified across a
+      full reboot — works on fresh installs too (copy one file onto the
+      card's storage partition).
 
 ## Phase 5 — GPU (DONE)
 

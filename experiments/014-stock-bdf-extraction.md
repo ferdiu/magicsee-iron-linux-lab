@@ -106,21 +106,36 @@ Validation on the box (LibreELEC 12.2.1, kernel 6.16.0-rc3, runtime
   removed from the box (nothing persists; a reboot or module reload
   reverts to the generic `board.bin`).
 
-## Persistence options (not yet applied)
+## Persistence — APPLIED (2026-12-02, re-validated across reboot)
 
-The override used above is volatile. Permanent options, in order of
-preference:
+Installed via the official LibreELEC user-firmware mechanism
+(`sbin/kernel-overlays-setup` copies `/storage/.config/firmware/*` into
+`/run/kernel-overlays/firmware` at boot, and `/usr/lib/firmware` symlinks
+there), using a **combined** file built with
+`python3 scripts/build-board2-sdio.py --combine <sdio-candidate> <upstream-board-2> <out>`
+— our SDIO entry first, then the 37 upstream PCI entries, so it is a
+drop-in replacement:
 
-1. A LibreELEC user firmware overlay (e.g. under
-   `/storage/.config/kernel-overlays/...` mirroring
-   `/usr/lib/kernel-overlays/base/lib/firmware/ath10k/QCA9377/hw1.0/`)
-   that prepends a board-2.bin containing our SDIO entry **concatenated
-   with the 37 upstream PCI entries** (replacing the file entirely would
-   only remove entries other hardware doesn't need here, but keep parity
-   anyway).
-2. Setting `firmware_class.path` persistently via kernel command line in
-   `uEnv.ini` on the SD card (`firmware_class.path=/storage/firmware`).
+```
+/storage/.config/firmware/ath10k/QCA9377/hw1.0/board-2.bin
+```
 
-Either is a follow-up experiment; the current SD card is untouched.
+For fresh installs: copy that one file onto the card's storage partition
+at the same path.
+
+Re-validated after a full reboot: overlay picked up
+(`/run/kernel-overlays/... → /storage/.config/firmware/...`),
+`board_file api 2 crc32 f78b6418` at boot, Wi-Fi auto-associates
+(5 GHz), gateway ping OK, zero `invalid msdu_id` warnings (the two seen
+during the manual reload test were the known generic ath10k_sdio quirk,
+not candidate-related), no new kernel errors.
+
+Note on a scare during re-test: what looked like a device reboot when
+toggling the network was a **Kodi userspace crash** (SIGSEGV in
+`XBMCAddonUtils::GuiLock` with a Python-addon socket thread in the
+trace — kodi_crashlog_20261202202622.log), not a kernel reboot: uptime
+and journal show a single continuous boot. Unrelated to the board-2
+change; kernel/network stayed up throughout. Worth tracking if it
+recurs, but not blocking.
 
 No DT change. No MACs/BSSIDs/serials recorded.

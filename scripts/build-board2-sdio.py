@@ -76,5 +76,23 @@ def main():
     print("validate with: python3 scripts/inspect-board2.py " + out_path)
 
 
+def combine(sdio_path, upstream_path, out_path):
+    """Prepend the SDIO candidate entry to an upstream board-2.bin, so the
+    result is a drop-in replacement for the system file (our SDIO entry
+    first, then the 37 upstream PCI entries)."""
+    sdio = open(sdio_path, "rb").read()
+    up = open(upstream_path, "rb").read()
+    hdr_len = 20  # "QCA-ATH10K-BOARD\x00" padded with 'm'
+    assert sdio[:hdr_len] == up[:hdr_len], "magic mismatch"
+    out = sdio + up[hdr_len:]
+    with open(out_path, "wb") as f:
+        f.write(out)
+    print(f"wrote {out_path} ({len(out)} bytes): SDIO entry + upstream entries")
+    print("validate with: python3 scripts/inspect-board2.py " + out_path)
+
+
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == "--combine":
+        combine(sys.argv[2], sys.argv[3], sys.argv[4])
+    else:
+        main()
