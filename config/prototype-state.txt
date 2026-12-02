@@ -17,7 +17,14 @@ Semantic equivalence to the hardware-validated v0.2.2 overlay result proven
 (scripts/diff-board-vs-overlay.sh PASS; only model string differs). Standalone
 DTS is now the canonical artifact; overlay pipeline kept intact and working.
 Staging/rollback: scripts/stage-board-dtb.sh / rollback-uenv-v1.sh (SD-only).
-Hardware boot confirmation PENDING — tracked in experiments/009-stable-board-dts.md.
+Hardware-verified 2026-12-02 (experiments/009-stable-board-dts.md).
+
+2026-12-02 — LibreELEC 13 probe: nightly 2026-11-13 (target renamed
+AMLGX -> Amlogic) flashed via /storage/.update on the known-good card;
+BOOT OK on kernel 7.3.4 with the v1.0 DTB, Ethernet 1 Gbit, Wi-Fi with
+persistent Fn-Link board-2 entry (experiments/014), BT hci0, Panfrost
+T820 — no regression (experiments/012-nightly-probe.md). Rollback path:
+same .update mechanism with the pinned 12.2.1 image.
 
 2026-12-02 — v1.0 stable standalone board DTS hardware-verified (experiment
 009, full checklist PASS: model string, MemTotal ~2.88 GB, 1 Gbit Ethernet,
