@@ -12,7 +12,8 @@
 | 008 | `patches/iron-plus-prototype-v0.2-overlay.dts` | Ethernet + Bluetooth hardware confirmation | DONE |
 | 009 | `patches/iron-plus.dts` | Stable standalone board DTS v1.0 (canonical) | DONE |
 | 010 | n/a (offline firmware analysis) | QCA9377 board-2.bin contents (Phase 4) | DONE |
-| 011 | n/a (live diagnostics + backup analysis) | HEVC 10-bit HW decode hangs SoC | DONE |
+| 011 | n/a (live diagnostics + backup analysis) | HEVC 10-bit HW decode hangs SoC / meson-vdec root cause | DONE |
+| 013 | legacy CoreELEC `gxm_q201_3g_1gbit.dts` | GPIOZ_4/5 + legacy timing/calibration analysis (no DT change) | DONE |
 
 002/003 were never run as standalone boot tests: the combined v0.2.2 overlay
 was validated on hardware first (008), making them moot as bring-up vehicles.
