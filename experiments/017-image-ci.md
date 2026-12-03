@@ -161,3 +161,18 @@ pushed):
   `scripts/ci/verify-image.sh <patched.img> <stock.img> [manifest.json]`.
 - Deferred tickets TECH-4/5/6 recorded (kpartx dead dep, root-owned
   artifacts on local auto-compile, release-numbering after manual pruning).
+
+## 2026-12-03 — Second CI run (hardened pipeline) — CI DECLARED A SUCCESS
+
+Release `le-12.95.1-build2` verified end-to-end:
+- 6 assets present: image.gz + .sha256 + manifest.json + standalone
+  meson-gxm-magicsee-iron-plus.dtb + .sha256 + iron-plus.dts.
+- Non-root checks: both sha256 sidecars OK; manifest correct (new state
+  key, same DTB/stock hashes); DTS/DTB assets byte-identical to repo;
+  release notes carry all required sections (.update upgrade reminder,
+  docs/WIFI-BOARD2.md link, untested label, standalone-DT section).
+- Offline deep verification (scripts/ci/verify-image.sh against stock):
+  **19/19 PASS** — 5 injected changes + display.service mask, uEnv
+  correct and otherwise stock, KERNEL/SYSTEM byte-identical, no extra
+  diffs, no vendor blobs, DTB == repo == manifest.
+- Remaining: hardware flash + boot test (PENDING section above).
