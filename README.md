@@ -4,7 +4,14 @@
 
 A reproducible research/bring-up repository for running modern Linux/LibreELEC on the Magicsee IRON+ (Amlogic S912 / Meson GXM, 3 GiB RAM, 32 GiB-class eMMC, Gigabit Ethernet, QCA9377-family Wi-Fi/Bluetooth).
 
-## Current state (2026-09-20, updated 2026-12-02)
+## Current state (2026-09-20, updated 2026-12-03)
+
+**2026-12-03 update:** the ready-to-flash image CI is fully validated
+(offline + on hardware, experiments/017) and the front-panel LEDs are
+done (experiment 018): blue + red decoded from the stock Android DTB,
+driven by `gpio-leds`, with a connman status helper giving
+violet = online, blue = connecting, red = no connection.
+
 
 **2026-12-02 update:** the stable standalone board DTS v1.0
 (`patches/iron-plus.dts`) is built, proven semantically equivalent to the
