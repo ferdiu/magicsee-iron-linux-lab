@@ -1,0 +1,6 @@
+[Unit]
+Description=IRON+ front-panel LED network status (one shot)
+
+[Service]
+Type=oneshot
+ExecStart=/storage/.config/iron-led-status.sh

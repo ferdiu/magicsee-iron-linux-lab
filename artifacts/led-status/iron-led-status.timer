@@ -1,0 +1,10 @@
+[Unit]
+Description=IRON+ front-panel LED network status (every 5 s)
+
+[Timer]
+OnBootSec=10
+OnUnitActiveSec=5
+AccuracySec=1
+
+[Install]
+WantedBy=multi-user.target

@@ -151,11 +151,13 @@ For DTB-only experimentation we do **not** need `make defconfig`. A prior attemp
       cosmetic). Done 2026-12-03 in `scripts/ci/inject-image.sh`
       (`.config/system.d/display.service -> /dev/null`), so CI images and
       any freshly staged card get the mask automatically.
-- [ ] Add `gpio-leds` nodes for the two status LEDs described by the stock
-      Android DTB `sysled` node (`led_gpio = <0x35 0x4a 0x00>`,
-      `led_gpio_1 = <0x36 0x09 0x01>` — decode the Amlogic GPIO encoding into
-      proper specifiers; source: eMMC backup DTBs at offsets 0x2800000 /
-      0x2840000, see `experiments/` notes or `docs/BACKUP.md`).
+- [x] Add `gpio-leds` nodes for the two status LEDs described by the stock
+      Android DTB `sysled` node — done 2026-12-03, experiment 018:
+      decoded to GPIOAO_9 (blue) + GPIODV_25 (red), BOTH active-high on
+      real hardware (vendor active-low flag on the blue LED was wrong);
+      `leds` node in `patches/iron-plus.dts` plus a connman-driven
+      status helper (`artifacts/led-status/`) installed by the image CI:
+      violet = online, blue = connecting, red = no connection.
 
 ## Known issues (non-blocking, not part of GPU/board-bring-up scope)
 

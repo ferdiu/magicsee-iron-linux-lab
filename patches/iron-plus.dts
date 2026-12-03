@@ -65,6 +65,34 @@
 		regulator-boot-on;
 		regulator-always-on;
 	};
+
+	/*
+	 * Front-panel LEDs from the stock Android DTB `sysled` node
+	 * (eMMC backup DTB: led_gpio = <&banks 74 ACTIVE_HIGH>,
+	 * led_gpio_1 = <&ao-bank 9 ACTIVE_LOW>). The vendor active-low
+	 * flag on the second LED does NOT match the hardware: measured
+	 * on the box, BOTH LEDs light when their GPIO is driven high
+	 * (sysfs gpio521/gpio597, experiment 018).
+	 *
+	 * Blue is the main "device on" LED; red is secondary. Together
+	 * they give violet, so both may be on at once.
+	 */
+	leds {
+		compatible = "gpio-leds";
+
+		led-blue {
+			label = "iron-plus:blue:power";
+			gpios = <&gpio_ao GPIOAO_9 GPIO_ACTIVE_HIGH>;
+			default-state = "on";
+			linux,default-trigger = "default-on";
+		};
+
+		led-red {
+			label = "iron-plus:red:aux";
+			gpios = <&gpio GPIODV_25 GPIO_ACTIVE_HIGH>;
+			default-state = "off";
+		};
+	};
 };
 
 /* External Gigabit PHY used by the IRON+ 1-Gbit configuration. */

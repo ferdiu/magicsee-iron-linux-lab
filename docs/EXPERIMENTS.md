@@ -19,6 +19,7 @@
 | 015 | IR remote (LE 13 nightly) | full NEC keymap + Kodi bindings; extended evdev keycodes dropped by Kodi root-caused | DONE, PERSISTENT + AUTOMATED INSTALL |
 | 016 | browsers via flatpak addon (LE 13 nightly) | GPU acceleration viability (unrelated/performance note) | NOT VIABLE — software rendering only |
 | 017 | n/a (GitHub Actions image CI) | Ready-to-flash customized LE image CI: weekly detect/build/publish as prerelease VALIDATED — CI + hardware flash PASS (build2 on SD) |
+| 018 | stock eMMC DTB `sysled` decode + sysfs probing | gpio-leds: blue GPIOAO_9 + red GPIODV_25 (both active-high); connman LED status helper | DONE — hardware-validated, in DT + CI |
 
 002/003 were never run as standalone boot tests: the combined v0.2.2 overlay
 was validated on hardware first (008), making them moot as bring-up vehicles.

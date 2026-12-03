@@ -40,11 +40,17 @@ mount -o ro "${CI_LOOP}p2" /tmp/vfy-img-stor || exit 1
 echo "=== 1. injected files exist ==="
 [ -f /tmp/vfy-img-boot/amlogic/meson-gxm-magicsee-iron-plus.dtb ] && ok "DTB injected" || bad "DTB missing"
 for f in .config/rc_maps.cfg .config/rc_keymaps/magicsee-iron-plus.toml \
-         .kodi/userdata/keymaps/keyboard.xml .config/system.d/display.service; do
+         .kodi/userdata/keymaps/keyboard.xml .config/system.d/display.service \
+         .config/iron-led-status.sh .config/system.d/iron-led-status.service \
+         .config/system.d/iron-led-status.timer; do
   [ -e "/tmp/vfy-img-stor/$f" ] && ok "storage: $f" || bad "storage missing: $f"
 done
 [ "$(readlink /tmp/vfy-img-stor/.config/system.d/display.service)" = "/dev/null" ] \
   && ok "display.service masked (-> /dev/null)" || bad "display.service mask wrong"
+[ -x /tmp/vfy-img-stor/.config/iron-led-status.sh ] \
+  && ok "iron-led-status.sh executable" || bad "iron-led-status.sh not executable"
+[ "$(readlink /tmp/vfy-img-stor/.config/system.d/multi-user.target.wants/iron-led-status.timer)" = "../iron-led-status.timer" ] \
+  && ok "led-status timer enabled (wants symlink)" || bad "led-status timer not enabled"
 
 echo "=== 2. uEnv ==="
 cnt=$(grep -c '^dtb_name=' /tmp/vfy-img-boot/uEnv.ini)
@@ -83,7 +89,7 @@ done
 
 echo "=== 5. stock content untouched (storage) ==="
 d=$(diff -r --no-dereference /tmp/vfy-stock-stor /tmp/vfy-img-stor 2>&1 \
-    | grep -vE 'rc_maps\.cfg|rc_keymaps|keymaps/keyboard\.xml|system\.d|^(Only in|Solo in) /tmp/vfy-img-stor: \.(config|kodi)$')
+    | grep -vE 'rc_maps\.cfg|rc_keymaps|keymaps/keyboard\.xml|system\.d|iron-led-status|^(Only in|Solo in) /tmp/vfy-img-stor: \.(config|kodi)$')
 [ -z "$d" ] && ok "storage identical to stock except injected files" || { bad "storage extra diffs:"; echo "$d" | head -10; }
 
 echo "=== 6. no vendor firmware blobs ==="

@@ -42,6 +42,7 @@ if [ "$DRY_RUN" = "1" ]; then
   say "+ sed uEnv.ini: dtb_name=/amlogic/$DTB_NAME (idempotent replace)"
   say "+ ./scripts/install-remote-config.sh <storage mount>"
   say "+ mask display.service via .config/system.d symlink -> /dev/null"
+  say "+ install iron-led-status.sh + service/timer (enabled via wants symlink)"
   say "+ verify injected files, unmount, detach"
   exit 0
 fi
@@ -78,6 +79,16 @@ run "$ROOT/scripts/install-remote-config.sh" "$IMG_STORAGE_MNT" >/dev/null
 run mkdir -p "$IMG_STORAGE_MNT/.config/system.d"
 run ln -sf /dev/null "$IMG_STORAGE_MNT/.config/system.d/display.service"
 
+# 3c. Front-panel LED network-status helper (experiment 018): script +
+# oneshot service + 5 s timer driving blue/red LEDs from connman state.
+run cp "$ROOT/artifacts/led-status/iron-led-status.sh" "$IMG_STORAGE_MNT/.config/iron-led-status.sh"
+run chmod +x "$IMG_STORAGE_MNT/.config/iron-led-status.sh"
+run cp "$ROOT/artifacts/led-status/iron-led-status.service" "$ROOT/artifacts/led-status/iron-led-status.timer" \
+  "$IMG_STORAGE_MNT/.config/system.d/"
+run mkdir -p "$IMG_STORAGE_MNT/.config/system.d/multi-user.target.wants"
+run ln -sf ../iron-led-status.timer \
+  "$IMG_STORAGE_MNT/.config/system.d/multi-user.target.wants/iron-led-status.timer"
+
 # 4. Verify everything landed (fail loudly otherwise).
 fail=0
 check() { if [ ! -e "$1" ]; then echo "VERIFY FAIL: missing $1" >&2; fail=1; fi; }
@@ -88,6 +99,9 @@ check "$IMG_STORAGE_MNT/.config/rc_maps.cfg"
 check "$IMG_STORAGE_MNT/.config/rc_keymaps/magicsee-iron-plus.toml"
 check "$IMG_STORAGE_MNT/.kodi/userdata/keymaps/keyboard.xml"
 check "$IMG_STORAGE_MNT/.config/system.d/display.service"
+check "$IMG_STORAGE_MNT/.config/iron-led-status.sh"
+check "$IMG_STORAGE_MNT/.config/system.d/iron-led-status.timer"
+check "$IMG_STORAGE_MNT/.config/system.d/multi-user.target.wants/iron-led-status.timer"
 [ "$fail" = "0" ] || { echo "ERROR: injection verification failed" >&2; exit 1; }
 
 image_umount

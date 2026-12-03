@@ -11,7 +11,8 @@
 #   TAG=<x.y.z>            always
 #   STATE_KEY=<sha256>     only with --state-key: hash of the tag plus
 #                          config/linux-commit.txt, patches/iron-plus.dts,
-#                          artifacts/rc_keymaps/ and scripts/ci/ (file
+#                          artifacts/rc_keymaps/, artifacts/led-status/ and
+#                          scripts/ci/ (file
 #                          contents in fixed order) for CI change detection.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -90,11 +91,13 @@ if [ "$state_key" -eq 1 ]; then
   commit_file="$ROOT/config/linux-commit.txt"
   dts_file="$ROOT/patches/iron-plus.dts"
   keymap_dir="$ROOT/artifacts/rc_keymaps"
+  led_dir="$ROOT/artifacts/led-status"
   ci_dir="$ROOT/scripts/ci"
 
   [ -f "$commit_file" ] || { echo "ERROR: state-key input not found: $commit_file" >&2; exit 1; }
   [ -f "$dts_file" ] || { echo "ERROR: state-key input not found: $dts_file" >&2; exit 1; }
   [ -d "$keymap_dir" ] || { echo "ERROR: state-key input not found: $keymap_dir" >&2; exit 1; }
+  [ -d "$led_dir" ] || { echo "ERROR: state-key input not found: $led_dir" >&2; exit 1; }
   [ -d "$ci_dir" ] || { echo "ERROR: state-key input not found: $ci_dir" >&2; exit 1; }
 
   # Deterministic: fixed input order, directory listings byte-sorted.
@@ -102,7 +105,7 @@ if [ "$state_key" -eq 1 ]; then
     {
       printf '%s' "$tag"
       cat "$commit_file" "$dts_file"
-      find "$keymap_dir" -type f -print0 | LC_ALL=C sort -z | xargs -0 -r cat
+      find "$keymap_dir" "$led_dir" -type f -print0 | LC_ALL=C sort -z | xargs -0 -r cat
       find "$ci_dir" -type f -print0 | LC_ALL=C sort -z | xargs -0 -r cat
     } | sha256sum | cut -d' ' -f1
   )"
