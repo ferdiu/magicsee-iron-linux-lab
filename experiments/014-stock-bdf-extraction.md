@@ -67,7 +67,7 @@ bus=sdio,vendor=0271,device=0701,subsystem-vendor=0000,subsystem-device=0000
 ```
 
 Output: `artifacts/backups/stock-firmware/board-2-sdio-candidate.bin`
-(8245 bytes). Validated with `scripts/inspect-board2.py`: parses cleanly
+(8244 bytes). Validated with `scripts/inspect-board2.py`: parses cleanly
 (1 entry), and the dumped payload round-trips byte-identically to the stock
 BDF payload.
 

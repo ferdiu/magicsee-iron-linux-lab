@@ -4,6 +4,9 @@ artifacts/dtb/*
 !artifacts/dtb/.gitkeep
 artifacts/backups/*
 !artifacts/backups/.gitkeep
+# Upstream clones and fetched proprietary firmware blobs — never commit these.
+artifacts/source-snapshots/
+artifacts/firmware/
 *.decoded.dts
 *.log
 *.bak.*

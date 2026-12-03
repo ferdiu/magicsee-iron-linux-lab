@@ -20,7 +20,7 @@ Research/bring-up lab for running LibreELEC/mainline Linux on the Magicsee IRON+
 - Compile a standalone board DTS: `./scripts/compile-dtb.sh patches/<file>.dts` → `artifacts/dtb/`.
 - Read-only stock eMMC backup over SSH (box booted from SD): `./scripts/backup-emmc.sh` — see `docs/BACKUP.md`.
 - Overlay prototypes (v0.2.x): `./scripts/compile-prototype-v0.2.sh` produces a `.dtbo`; `build-and-stage-prototype-v0.2.sh /run/media/$USER/LIBREELEC` merges with `fdtoverlay` onto the card's proven `meson-gxm-q201.dtb` and edits `uEnv.ini` (with backup). `verify-prototype-v0.2.sh` inspects the final DTB before boot.
-- Pinned upstream state lives in `config/` (`linux-commit.txt`, `*-dt-commit.txt`, `releases.env`, `prototype-state.txt`) — change deliberately, keep pins in sync with docs claims.
+- Pinned upstream state lives in `config/` (`linux-commit.txt`, `*-dt-commit.txt`, `linux-firmware-commit.txt`, `releases.env`, `prototype-state.txt`) — change deliberately, keep pins in sync with docs claims.
 
 ## Domain facts that bite
 
