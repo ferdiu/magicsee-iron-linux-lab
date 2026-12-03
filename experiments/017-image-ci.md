@@ -175,4 +175,25 @@ Release `le-12.95.1-build2` verified end-to-end:
   **19/19 PASS** — 5 injected changes + display.service mask, uEnv
   correct and otherwise stock, KERNEL/SYSTEM byte-identical, no extra
   diffs, no vendor blobs, DTB == repo == manifest.
-- Remaining: hardware flash + boot test (PENDING section above).
+- Hardware flash test: PASS (section at the end of this file).
+
+## 2026-12-03 — HARDWARE FLASH TEST: PASS (CI image fully validated)
+
+Flashed `le-12.95.1-build2` to the SD card, restored two configs
+(connman network settings + storage-nfs.mount) and booted:
+
+- Boots to Kodi; `dtb_name=/amlogic/meson-gxm-magicsee-iron-plus.dtb`
+  SURVIVED first boot (the @@DTB_NAME@@ placeholder concern resolved —
+  LE does not rewrite the line once replaced).
+- Model string: "Magicsee IRON+ S912 3GiB"; kernel 7.3.4.
+- IR remote works out of the box: 33 keytable entries auto-loaded at
+  boot via the preinstalled rc_maps.cfg + keytable.
+- display.service masked by the preinstalled symlink; zero failed units
+  (the cosmetic TM16xx FAIL is gone).
+- Ethernet 1000 Mb/s link; Wi-Fi associated via restored connman config
+  (generic board.bin calibration — board-2.bin intentionally absent).
+- BT hci0 up; DRI nodes present (card0/card1/renderD128, Panfrost).
+- NFS: restored unit needed two fixes — mkdir /storage/nfs and
+  `systemctl enable` (the wants-symlink is not part of the unit file);
+  also repaired a pre-existing 4-byte truncation ("[Uni" missing since
+  September, harmless: sections still parsed). Mounted and enabled now.
