@@ -44,3 +44,9 @@ redistributable from a public repo; Wi-Fi works via the generic board.bin
 fallback — rationale and post-flash procedure: docs/WIFI-BOARD2.md).
 Published images are untested until hardware-verified on a real box.
 Build-out log: experiments/017-image-ci.md.
+
+2026-12-03 — Image CI fully validated (experiments/017): le-12.95.1-build2
+hardware flash test PASS. Ready-to-flash CI images boot correctly with
+remote, 1GbE, Wi-Fi (generic calibration), BT, Panfrost; dtb_name
+survives first boot; display.service masked. Weekly auto-builds track
+the newest LibreELEC release (beta or stable).
