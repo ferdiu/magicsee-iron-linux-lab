@@ -51,6 +51,25 @@ Observed on the real IRON+ hardware:
 
 The first v0.2 overlay draft is **superseded**. It had a DTS overlay-root syntax error and incorrect hard-coded Meson GXL GPIO offsets. Use the corrected file after pulling the latest repository commit.
 
+## Troubleshooting
+
+### Bluetooth: pairing/connecting hangs, then adapter disappears until reboot
+
+**Symptom:** connecting a Bluetooth device (e.g. speakers) from the LibreELEC UI hangs forever; afterwards `bluetoothctl list` shows nothing ("No default controller available") and only a reboot brings Bluetooth back.
+
+**Cause (upstream LibreELEC bug, present in the stock image — verified in `/usr/lib/udev/rules.d/98-mactool.rules` inside the untouched SYSTEM squashfs):** LE's `98-mactool.rules` uses `KERNEL=="hci[0-9]*"`, whose trailing `*` also matches HCI *connection* devices (`hci0:1`, `hci0:2`, …) that appear for **every** Bluetooth connection. Each connection therefore spawns `mactool-bt@hci0:N.service`, and `mactool-config` runs `btmgmt --index 0:N public-addr …`, which btmgmt parses as index `0`: a `public-addr` write on the **live, connected** QCA9377 forces a chip firmware reset, the UART re-init fails (`Bluetooth: hci0: Opcode 0x0c03 failed: -110`) and the controller wedges until reboot. The boot-time run against the real adapter (`mactool-bt@hci0`) is legitimate and must be kept — it sets the stable per-device BT address.
+
+**Fix (deployed on this box 2026-12-03):** udev gives a same-named file in `/storage/.config/udev.rules.d/` priority over the system one (`/etc/udev/rules.d` symlinks there), so drop in an override matching **only real adapters** (no trailing `*`):
+
+```sh
+ssh root@<box> 'cat > /storage/.config/udev.rules.d/98-mactool.rules <<EOF
+SUBSYSTEM=="bluetooth", KERNEL=="hci[0-9]", ACTION=="add", TAG+="systemd", ENV{SYSTEMD_WANTS}+="mactool-bt@%k.service"
+EOF
+udevadm control --reload'
+```
+
+Then reboot once (the adapter is already wedged if you hit the bug). Verified: only the legitimate boot-time `mactool-bt@hci0` runs, no `mactool-bt@hci0:N` spawns, pairing/connecting from the UI works. Note: the first connect after boot can be slow (the chip ignores `public-addr` until firmware patching finishes, so the boot-time mactool retries for up to 45 s) — cosmetic, not the bug. This fix is **not** yet shipped in the CI images; re-apply it after a fresh flash.
+
 ## Safety / experiment discipline
 
 1. **Do not write to internal eMMC during initial work.**
