@@ -74,6 +74,16 @@ For source-only DT experiments:
 
 The compiler does **not** require a full kernel `defconfig`; it uses the Linux DTS source/includes directly. This avoids the sparse-checkout/Kconfig problem encountered during the first attempt.
 
+## Flash-and-boot CI images
+
+A weekly GitHub Actions workflow (`.github/workflows/build-image.yml`, Mondays 06:00 UTC, plus manual dispatch with a `force` option) builds a ready-to-flash LibreELEC image for the IRON+ and publishes it as a [Release](../../releases) tagged `le-<LE-tag>-build<n>` (marked pre-release). The workflow detects the newest LibreELEC release tag automatically and rebuilds only when that tag — or the board DTS, the pinned Linux commit, the remote keymaps or the CI scripts — changes. Each image is the official LibreELEC box image for the detected tag with the v1.0 board DTB, `uEnv.ini` DTB selection and the IR remote config preinstalled: write it to a microSD card and boot. **SD-card only, as always — never write these images to the internal eMMC.**
+
+**These images are untested until hardware-verified on a real box — flash at your own risk.** The `manifest.json` asset records the exact build inputs (LibreELEC tag, image/DTB sha256, pinned Linux commit, state key, build date).
+
+Because these images ARE LibreELEC, upgrades between versions use the standard LibreELEC update procedure: drop the new image/tar into `/storage/.update` and reboot, or use LibreELEC Settings → Updates. User data in `/storage` (remote config, user-installed `board-2.bin`) survives upgrades.
+
+The images ship **without** `board-2.bin` (vendor firmware that cannot be redistributed in a public repo); Wi-Fi works out of the box via the generic `board.bin` fallback. See [docs/WIFI-BOARD2.md](docs/WIFI-BOARD2.md) for why it is not included and how to add it yourself after flashing.
+
 ## Stock eMMC backup
 
 With the box booted from SD and reachable over SSH, a read-only full backup of the internal eMMC (boot partitions + full user area, with checksums and metadata) is:

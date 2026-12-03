@@ -1,0 +1,296 @@
+# build-image.yml — build a ready-to-flash LibreELEC image for the Magicsee
+# IRON+ and publish it as a GitHub pre-release.
+#
+# Flow:
+#   detect — find the newest LibreELEC X.Y.Z release tag and hash the CI
+#            inputs (scripts/ci/detect-latest-le.sh --state-key), then
+#            compare with the state key recorded on the `ci-state` branch.
+#   build  — only when the state key changed (or `force` was given): fetch
+#            the pinned Linux DTS sources, compile the v1.0 board DTB,
+#            download + sha256-verify the stock LibreELEC image, inject
+#            DTB/uEnv.ini/remote-config offline, re-gzip, publish
+#            `le-<TAG>-build<n>` as a pre-release with image + .sha256 +
+#            manifest.json, then record the new state key on the `ci-state`
+#            branch (never on main).
+#
+# Published images are untested until hardware-verified on a real box.
+
+name: Build LibreELEC image
+
+on:
+  schedule:
+    # Weekly, Monday 06:00 UTC.
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Build even when the detected state key is unchanged"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: le-image-ci
+  cancel-in-progress: false
+
+jobs:
+  detect:
+    name: Detect latest LibreELEC tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.detect.outputs.tag }}
+      state_key: ${{ steps.detect.outputs.state_key }}
+      changed: ${{ steps.detect.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Detect tag + state key, compare with the ci-state branch
+        id: detect
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          set -euo pipefail
+          out="$(./scripts/ci/detect-latest-le.sh --state-key)"
+          tag="$(printf '%s\n' "$out" | sed -n 's/^TAG=//p')"
+          key="$(printf '%s\n' "$out" | sed -n 's/^STATE_KEY=//p')"
+          [ -n "$tag" ] && [ -n "$key" ] || { echo "ERROR: detect-latest-le.sh did not print TAG/STATE_KEY" >&2; exit 1; }
+
+          # Previous state lives in state.json on the ci-state branch;
+          # an absent branch or file (first run) counts as changed.
+          prev_key=""
+          if git ls-remote --exit-code --heads origin ci-state >/dev/null 2>&1; then
+            git fetch --depth=1 origin ci-state
+            prev_key="$(git show FETCH_HEAD:state.json 2>/dev/null \
+              | python3 -c 'import json,sys; print(json.load(sys.stdin).get("state_key",""))' 2>/dev/null || true)"
+          fi
+
+          changed=false
+          if [ "$FORCE" = "true" ] || [ "$prev_key" != "$key" ]; then
+            changed=true
+          fi
+
+          echo "latest tag: $tag"
+          echo "state key:  $key"
+          echo "previous:   ${prev_key:-<none>}"
+          echo "force:      $FORCE"
+          echo "changed:    $changed"
+          {
+            echo "tag=$tag"
+            echo "state_key=$key"
+            echo "changed=$changed"
+          } >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build and publish image
+    needs: detect
+    if: needs.detect.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.detect.outputs.tag }}
+      STATE_KEY: ${{ needs.detect.outputs.state_key }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install build tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y device-tree-compiler kpartx gcc
+
+      - name: Fetch pinned upstream sources (Linux DTS tree)
+        run: ./scripts/fetch-upstreams.sh
+
+      - name: Compile the v1.0 board DTB
+        run: ./scripts/compile-dtb.sh patches/iron-plus.dts
+
+      - name: Download and verify the LibreELEC image
+        id: image
+        run: |
+          set -euo pipefail
+          out="$(./scripts/ci/fetch-image-by-tag.sh "$TAG")"
+          image_path="$(printf '%s\n' "$out" | sed -n 's/^IMAGE_PATH=//p')"
+          image_sha256="$(printf '%s\n' "$out" | sed -n 's/^IMAGE_SHA256=//p')"
+          [ -f "$image_path" ] || { echo "ERROR: image not found: $image_path" >&2; exit 1; }
+          {
+            echo "image_path=$image_path"
+            echo "image_sha256=$image_sha256"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Inject board DTB, uEnv.ini selection and remote config
+        run: |
+          set -euo pipefail
+          image_gz="${{ steps.image.outputs.image_path }}"
+          img="${image_gz%.gz}"
+          gunzip "$image_gz"
+          sudo ./scripts/ci/inject-image.sh "$img"
+
+      - name: Repack, checksum and build the manifest
+        id: pack
+        env:
+          STOCK_IMAGE_SHA256: ${{ steps.image.outputs.image_sha256 }}
+        run: |
+          set -euo pipefail
+          img="${{ steps.image.outputs.image_path }}"
+          img="${img%.gz}"
+          gzip -9 "$img"
+          image_gz="$img.gz"
+          dir="$(dirname "$image_gz")"
+          name="$(basename "$image_gz")"
+          (cd "$dir" && sha256sum "$name" > "$name.sha256")
+          image_sha256="$(cut -d' ' -f1 "$dir/$name.sha256")"
+          dtb_sha256="$(sha256sum artifacts/dtb/iron-plus.dtb | cut -d' ' -f1)"
+          linux_commit="$(tr -d '[:space:]' < config/linux-commit.txt)"
+          build_date="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          export IMAGE_NAME="$name" IMAGE_SHA256_FINAL="$image_sha256" \
+                 DTB_SHA256="$dtb_sha256" LINUX_COMMIT="$linux_commit" \
+                 BUILD_DATE="$build_date"
+          python3 - "$dir/manifest.json" <<'PY'
+          import json, os, sys
+          manifest = {
+              "le_tag": os.environ["TAG"],
+              "image": os.environ["IMAGE_NAME"],
+              "image_sha256": os.environ["IMAGE_SHA256_FINAL"],
+              "stock_image_sha256": os.environ["STOCK_IMAGE_SHA256"],
+              "dtb_sha256": os.environ["DTB_SHA256"],
+              "linux_commit": os.environ["LINUX_COMMIT"],
+              "state_key": os.environ["STATE_KEY"],
+              "build_date": os.environ["BUILD_DATE"],
+              "status": "untested — flash at your own risk until hardware-verified",
+          }
+          with open(sys.argv[1], "w") as fh:
+              json.dump(manifest, fh, indent=2)
+              fh.write("\n")
+          PY
+          {
+            echo "image_name=$name"
+            echo "image_sha256=$image_sha256"
+            echo "image_gz=$image_gz"
+            echo "sha256_file=$dir/$name.sha256"
+            echo "manifest_file=$dir/manifest.json"
+            echo "dtb_sha256=$dtb_sha256"
+            echo "linux_commit=$linux_commit"
+            echo "build_date=$build_date"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub pre-release
+        id: release
+        env:
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          IMAGE_NAME: ${{ steps.pack.outputs.image_name }}
+          IMAGE_SHA256_FINAL: ${{ steps.pack.outputs.image_sha256 }}
+          DTB_SHA256: ${{ steps.pack.outputs.dtb_sha256 }}
+          LINUX_COMMIT: ${{ steps.pack.outputs.linux_commit }}
+          BUILD_DATE: ${{ steps.pack.outputs.build_date }}
+          STOCK_IMAGE_SHA256: ${{ steps.image.outputs.image_sha256 }}
+        run: |
+          set -euo pipefail
+          prefix="le-${TAG}-build"
+          n="$(gh release list --limit 1000 --json tagName --jq '.[].tagName' \
+            | awk -v p="$prefix" 'index($0, p) == 1' | wc -l)"
+          n=$((n + 1))
+          release_tag="${prefix}${n}"
+          export RELEASE_TAG="$release_tag" BUILD_N="$n"
+          echo "release tag: $release_tag"
+
+          python3 - <<'PY'
+          import os
+          e = os.environ
+          notes = f"""## Magicsee IRON+ — LibreELEC {e['TAG']} (CI build {e['BUILD_N']})
+
+          Ready-to-flash LibreELEC {e['TAG']} image for the Magicsee IRON+
+          (Amlogic S912), with the v1.0 board device tree, `uEnv.ini` DTB
+          selection and the IR remote config preinstalled on the stock image.
+
+          **Status: untested — flash at your own risk until hardware-verified.**
+
+          ### Flashing
+
+          Write `{e['IMAGE_NAME']}` to a microSD card (balenaEtcher, or
+          `gunzip` + `dd`) and boot the box from SD. **Never write this
+          image to the internal eMMC.**
+
+          ### Upgrading between versions
+
+          Upgrades between versions use the standard LibreELEC update
+          procedure: drop the new image/tar into `/storage/.update` and
+          reboot, or use LibreELEC Settings → Updates. These images ARE
+          LibreELEC, so the stock upgrade path works; user data in
+          `/storage` — including the remote config and any user-installed
+          `board-2.bin` — survives upgrades.
+
+          ### Wi-Fi calibration (board-2.bin)
+
+          This image ships **without** `board-2.bin` (vendor firmware that
+          cannot be redistributed in a public repo). Wi-Fi still works via
+          the generic `board.bin` fallback. See
+          [docs/WIFI-BOARD2.md]({e['REPO_URL']}/blob/main/docs/WIFI-BOARD2.md)
+          for why it is not included and how to add it yourself after
+          flashing.
+
+          ### Build metadata
+
+          - LibreELEC tag: `{e['TAG']}`
+          - Stock image sha256: `{e['STOCK_IMAGE_SHA256']}`
+          - Image (.img.gz) sha256: `{e['IMAGE_SHA256_FINAL']}`
+          - DTB (iron-plus.dtb) sha256: `{e['DTB_SHA256']}`
+          - Linux DTS pin: `{e['LINUX_COMMIT']}`
+          - State key: `{e['STATE_KEY']}`
+          - Built: {e['BUILD_DATE']} — [workflow run]({e['RUN_URL']})
+          """
+          with open("release-notes.md", "w") as fh:
+              fh.write(notes.strip() + "\n")
+          PY
+
+          gh release create "$release_tag" \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "LibreELEC $TAG — Magicsee IRON+ (build $n)" \
+            --notes-file release-notes.md \
+            "${{ steps.pack.outputs.image_gz }}" \
+            "${{ steps.pack.outputs.sha256_file }}" \
+            "${{ steps.pack.outputs.manifest_file }}"
+
+          echo "release_tag=$release_tag" >> "$GITHUB_OUTPUT"
+
+      - name: Record the new state on the ci-state branch
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # ci-state carries only state.json; create it as an orphan branch
+          # on first use, otherwise extend its existing history. -B keeps
+          # this correct even if a local ci-state branch already exists.
+          if git ls-remote --exit-code --heads origin ci-state >/dev/null 2>&1; then
+            git fetch --depth=1 origin ci-state
+            git checkout -B ci-state FETCH_HEAD
+          else
+            git checkout --orphan ci-state
+            git rm -rfq .
+          fi
+
+          export RELEASE_TAG="${{ steps.release.outputs.release_tag }}"
+          python3 - <<'PY'
+          import json, os, time
+          state = {
+              "state_key": os.environ["STATE_KEY"],
+              "tag": os.environ["TAG"],
+              "release": os.environ["RELEASE_TAG"],
+              "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+          }
+          with open("state.json", "w") as fh:
+              json.dump(state, fh, indent=2)
+              fh.write("\n")
+          PY
+
+          git add state.json
+          git commit -m "ci-state: LibreELEC $TAG built as $RELEASE_TAG"
+          git push origin HEAD:ci-state
