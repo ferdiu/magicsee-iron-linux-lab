@@ -216,3 +216,12 @@ Flashed `le-12.95.1-build2` to the SD card, restored two configs
   hash. Persistent via the kernel-overlays mechanism.
 - Deferred tickets TECH-4/5/6 resolved (kpartx dropped, SUDO_USER
   re-own, tag-based release numbering verified next=build3).
+
+## 2026-12-03 — Third CI run (build3, LED-enabled) — 24/24 offline checks
+
+Release `le-12.95.1-build3` verified: 6 assets, checksums OK, DTS/DTB
+(the LED-enabled DTB, sha 5edc980c) match the repo byte-for-byte,
+release notes carry all mandated sections, tag-based build numbering
+(TECH-6) produced build3 correctly. Deep verification extended to 24
+checks: LED helper script + service + timer + exec bit + enablement
+symlink all present, everything else byte-identical to stock as before.
