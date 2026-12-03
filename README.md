@@ -91,6 +91,19 @@ Because these images ARE LibreELEC, upgrades between versions use the standard L
 
 The images ship **without** `board-2.bin` (vendor firmware that cannot be redistributed in a public repo); Wi-Fi works out of the box via the generic `board.bin` fallback. See [docs/WIFI-BOARD2.md](docs/WIFI-BOARD2.md) for why it is not included and how to add it yourself after flashing.
 
+## Front-panel LEDs
+
+The board DT exposes the two front-panel LEDs (decoded from the stock Android DTB, experiment 018) and CI images ship a small helper (`iron-led-status.timer`, every 5 s) that turns them into a network status indicator:
+
+| Panel color | Meaning |
+|---|---|
+| off | board off |
+| blue | booting / connecting to the network |
+| violet (blue + red) | connected (`connman` state `online`) |
+| red | on, but no network connection |
+
+The LEDs are standard kernel LED class devices (`/sys/class/leds/iron-plus:blue:power`, `...:red:aux`), so they can also be driven manually or re-purposed. Sources in `artifacts/led-status/`; decoding + validation details in `experiments/018-front-panel-leds.md`.
+
 ## Stock eMMC backup
 
 With the box booted from SD and reachable over SSH, a read-only full backup of the internal eMMC (boot partitions + full user area, with checksums and metadata) is:
