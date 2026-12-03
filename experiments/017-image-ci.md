@@ -132,3 +132,19 @@ pushed):
   rationale), `experiments/015-remote-keymap.md` (remote config injected
   by the CI), `experiments/012-nightly-probe.md` (LE 13 baseline the CI
   tracks).
+
+## 2026-12-03 — First CI run + offline image verification
+
+- First real CI run succeeded: release `le-12.95.1-build1` (prerelease),
+  assets image.gz + .sha256 + manifest.json (manifest carries LE tag,
+  stock+patched image hashes, DTB hash, linux pin, state key, date).
+- Downloaded the release image and deep-verified it offline against the
+  stock 12.95.1 image (17/17 checks): exactly the 5 intended changes
+  (BOOT: DTB + uEnv line; storage: rc_maps.cfg, keytable, Kodi keymap);
+  KERNEL/SYSTEM byte-identical; BOOT and storage otherwise identical to
+  stock; injected DTB == repo iron-plus.dtb == manifest dtb_sha256; no
+  vendor blobs.
+- DISCOVERY: stock image uEnv.ini ships `dtb_name=/amlogic/@@DTB_NAME@@`
+  (placeholder). Our injection replaces the whole line, which should be
+  safe, but FIRST HARDWARE BOOT must confirm dtb_name survives (i.e. LE
+  first-boot logic does not rewrite it) — tracked below in PENDING.
