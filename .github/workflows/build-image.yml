@@ -103,7 +103,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y device-tree-compiler kpartx gcc
+          sudo apt-get install -y device-tree-compiler gcc
 
       - name: Fetch pinned upstream sources (Linux DTS tree)
         run: ./scripts/fetch-upstreams.sh
@@ -202,9 +202,11 @@ jobs:
         run: |
           set -euo pipefail
           prefix="le-${TAG}-build"
-          n="$(gh release list --limit 1000 --json tagName --jq '.[].tagName' \
-            | awk -v p="$prefix" 'index($0, p) == 1' | wc -l)"
-          n=$((n + 1))
+          # Next build number = highest existing git tag number + 1 (tags
+          # survive release pruning, so the sequence can't collide).
+          n="$(git ls-remote --tags origin "${prefix}*" \
+            | awk -F"${prefix}" 'NF > 1 {print $NF}' | sort -n | tail -1)"
+          n=$(( ${n:-0} + 1 ))
           release_tag="${prefix}${n}"
           export RELEASE_TAG="$release_tag" BUILD_N="$n"
           echo "release tag: $release_tag"

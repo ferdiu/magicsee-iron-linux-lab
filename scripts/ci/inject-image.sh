@@ -50,6 +50,10 @@ fi
 if [ ! -f "$DTB_SRC" ]; then
   say "DTB missing; compiling patches/iron-plus.dts ..."
   "$ROOT/scripts/compile-dtb.sh" patches/iron-plus.dts >/dev/null
+  # When run via sudo locally, don't leave root-owned artifacts behind.
+  if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != "root" ]; then
+    chown -R "$SUDO_USER:$(id -gn "$SUDO_USER")" "$ROOT/artifacts/dtb"
+  fi
 fi
 
 trap 'image_umount >/dev/null 2>&1 || true' EXIT

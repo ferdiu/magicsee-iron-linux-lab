@@ -197,3 +197,22 @@ Flashed `le-12.95.1-build2` to the SD card, restored two configs
   `systemctl enable` (the wants-symlink is not part of the unit file);
   also repaired a pre-existing 4-byte truncation ("[Uni" missing since
   September, harmless: sections still parsed). Mounted and enabled now.
+
+## 2026-12-03 — Resize-skip root cause + Wi-Fi calibration installed
+
+- The first boot left /storage at 32 MB (100% full): NOT a CI bug.
+  Stock and CI storage filesystems are both clean; the dirty-journal
+  state came from the pre-first-boot config restore (card mounted on a
+  PC, files copied, unplugged without clean unmount). LE's first-boot
+  fsck recovered the journal and SKIPPED the resize (user saw the
+  console message). Lesson for restore procedures: umount cleanly, or
+  expect the skip. Manual fix (documented): `echo Yes | parted
+  ---pretend-input-tty /dev/mmcblk0 resizepart 2 100%; partprobe;
+  resize2fs /dev/mmcblk0p2` → 55.3 GB.
+- Fn-Link Wi-Fi calibration installed on the new card: combined
+  board-2.bin (byte-identical to the experiment-014 validated blob)
+  placed at /storage/.config/firmware/ath10k/QCA9377/hw1.0/board-2.bin;
+  after reboot `board_file api 2 crc32 f78b6418` — the exact validated
+  hash. Persistent via the kernel-overlays mechanism.
+- Deferred tickets TECH-4/5/6 resolved (kpartx dropped, SUDO_USER
+  re-own, tag-based release numbering verified next=build3).
