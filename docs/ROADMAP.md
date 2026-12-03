@@ -28,10 +28,14 @@
 - [x] Boot Ethernet from SD and confirm link/traffic — validated on hardware
       via the combined v0.2.2 overlay (`experiments/008-ethernet-bt-confirmed.md`);
       the Ethernet-only standalone boot was skipped as moot.
-- [ ] Identify physical Ethernet PHY part number from PCB (optional; not
-      required — the external RGMII PHY fragment works without it).
-- [ ] Determine whether GPIOZ_4/GPIOZ_5 and legacy timing/calibration values
-      are required (optional; current overlay works without them).
+- [x] Identify physical Ethernet PHY part number from PCB (optional; not
+      required — the external RGMII PHY fragment works without it; moot
+      since experiment 009's hardware pass).
+- [x] Determine whether GPIOZ_4/GPIOZ_5 and legacy timing/calibration values
+      are required (optional; current overlay works without them) —
+      closed by `experiments/013-legacy-eth-values-analysis.md`: NOT
+      required (empirical: v1.0 DT boots with 1000 Mb/s link + traffic);
+      fallback knob if instability ever appears is `amlogic,tx-delay-ns`.
 
 ## Phase 3 — combined board DT
 
