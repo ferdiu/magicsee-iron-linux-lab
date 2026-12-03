@@ -29,13 +29,20 @@ done
 command -v curl >/dev/null || { echo "ERROR: curl required" >&2; exit 1; }
 command -v python3 >/dev/null || { echo "ERROR: python3 required" >&2; exit 1; }
 
-# One API request (unauthenticated rate limit is 60 req/hr), up to 3 attempts.
+# One API request, up to 3 attempts. Unauthenticated rate limit is
+# 60 req/hr (shared runner IPs can exhaust it); when GITHUB_TOKEN is set
+# (CI passes it), authenticate for the 5000 req/hr limit.
+auth_header=()
+if [ -n "${GITHUB_TOKEN:-}" ]; then
+  auth_header=(--header "Authorization: Bearer $GITHUB_TOKEN")
+fi
 attempt=1
 while :; do
   if body="$(curl --fail --silent --show-error --location \
       --connect-timeout 30 \
       --header "Accept: application/vnd.github+json" \
       --header "User-Agent: magicsee-iron-linux-lab-ci" \
+      "${auth_header[@]}" \
       "$API_URL")"; then
     break
   fi

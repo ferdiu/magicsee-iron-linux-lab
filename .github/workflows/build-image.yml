@@ -51,6 +51,7 @@ jobs:
         id: detect
         env:
           FORCE: ${{ inputs.force }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           out="$(./scripts/ci/detect-latest-le.sh --state-key)"
