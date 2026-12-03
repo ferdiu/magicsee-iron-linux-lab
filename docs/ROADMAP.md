@@ -128,6 +128,19 @@ For DTB-only experimentation we do **not** need `make defconfig`. A prior attemp
       `scripts/install-remote-config.sh` (rc_maps.cfg + keytable +
       userdata keymap).
 
+- [x] Image CI — weekly GitHub Actions workflow
+      (`.github/workflows/build-image.yml`, Mondays 06:00 UTC) detects the
+      latest LibreELEC release (highest semver tag, beta or stable — LE's
+      prerelease flag is set inconsistently and is ignored), builds a
+      ready-to-flash customized image (stock box image + v1.0 board DTB +
+      `uEnv.ini` selection + IR remote config) and publishes it as a
+      prerelease tagged `le-<TAG>-build<n>` with `.sha256` + `manifest.json`.
+      Manual `workflow_dispatch` with a `force` option rebuilds on demand;
+      otherwise a build runs only when the state key changes. Images ship
+      without `board-2.bin` by design (see `docs/WIFI-BOARD2.md`) and are
+      **untested until hardware-verified on a real box**. Build-out log:
+      `experiments/017-image-ci.md`.
+
 - [ ] Mask `display.service` by default in the deployed SD image (it drives
       TM16xx front-panel displays; the IRON+ has none — confirmed from the
       stock Android DTB, which has no TM16xx node — so the boot-time FAIL is

@@ -31,3 +31,16 @@ same .update mechanism with the pinned 12.2.1 image.
 hci0, Wi-Fi associated, GL_RENDERER=Mali-T820 (Panfrost), zero GPU errors,
 baseline peripherals unregressed). Phase 3 complete. patches/iron-plus.dts
 is the canonical board DT; overlay pipeline intact. ROADMAP Phase 3 done.
+
+2026-12-03 — CI images: .github/workflows/build-image.yml builds a
+ready-to-flash LibreELEC image for the IRON+ and publishes it as a GitHub
+prerelease named le-<TAG>-build<n> (.img.gz + .sha256 + manifest.json).
+The detected TAG is the highest-semver LibreELEC release (beta or stable);
+a build runs only when the state key changes — recorded in state.json on
+the ci-state branch — or on manual force-dispatch. Injected into the stock
+image: v1.0 board DTB, uEnv.ini dtb_name= selection, IR remote config.
+Images intentionally ship WITHOUT board-2.bin (vendor firmware, not
+redistributable from a public repo; Wi-Fi works via the generic board.bin
+fallback — rationale and post-flash procedure: docs/WIFI-BOARD2.md).
+Published images are untested until hardware-verified on a real box.
+Build-out log: experiments/017-image-ci.md.
