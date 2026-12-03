@@ -169,12 +169,20 @@ jobs:
               json.dump(manifest, fh, indent=2)
               fh.write("\n")
           PY
+          # Standalone device tree assets for other distros (Armbian etc.):
+          # the compiled DTB (+ sha256) and its DTS source.
+          cp artifacts/dtb/iron-plus.dtb "$dir/meson-gxm-magicsee-iron-plus.dtb"
+          cp patches/iron-plus.dts "$dir/iron-plus.dts"
+          (cd "$dir" && sha256sum meson-gxm-magicsee-iron-plus.dtb > meson-gxm-magicsee-iron-plus.dtb.sha256)
           {
             echo "image_name=$name"
             echo "image_sha256=$image_sha256"
             echo "image_gz=$image_gz"
             echo "sha256_file=$dir/$name.sha256"
             echo "manifest_file=$dir/manifest.json"
+            echo "dtb_file=$dir/meson-gxm-magicsee-iron-plus.dtb"
+            echo "dtb_sha_file=$dir/meson-gxm-magicsee-iron-plus.dtb.sha256"
+            echo "dts_file=$dir/iron-plus.dts"
             echo "dtb_sha256=$dtb_sha256"
             echo "linux_commit=$linux_commit"
             echo "build_date=$build_date"
@@ -227,6 +235,14 @@ jobs:
           `/storage` — including the remote config and any user-installed
           `board-2.bin` — survives upgrades.
 
+          ### Standalone device tree (for other distros)
+
+          Also attached: `meson-gxm-magicsee-iron-plus.dtb` (+ `.sha256`)
+          and its source `iron-plus.dts` — the v1.0 board device tree
+          (Gbit Ethernet via external RGMII PHY, Bluetooth on uart_A,
+          mali-supply, Wi-Fi power GPIO), usable with Armbian/mainline
+          or any distro that lets you pick a DTB.
+
           ### Wi-Fi calibration (board-2.bin)
 
           This image ships **without** `board-2.bin` (vendor firmware that
@@ -257,7 +273,10 @@ jobs:
             --notes-file release-notes.md \
             "${{ steps.pack.outputs.image_gz }}" \
             "${{ steps.pack.outputs.sha256_file }}" \
-            "${{ steps.pack.outputs.manifest_file }}"
+            "${{ steps.pack.outputs.manifest_file }}" \
+            "${{ steps.pack.outputs.dtb_file }}" \
+            "${{ steps.pack.outputs.dtb_sha_file }}" \
+            "${{ steps.pack.outputs.dts_file }}"
 
           echo "release_tag=$release_tag" >> "$GITHUB_OUTPUT"
 

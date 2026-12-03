@@ -148,3 +148,16 @@ pushed):
   (placeholder). Our injection replaces the whole line, which should be
   safe, but FIRST HARDWARE BOOT must confirm dtb_name survives (i.e. LE
   first-boot logic does not rewrite it) — tracked below in PENDING.
+
+## 2026-12-03 — CI hardening round (B/C items)
+
+- Workflow now also publishes the standalone device tree
+  (`meson-gxm-magicsee-iron-plus.dtb` + .sha256 + `iron-plus.dts`) for
+  other distros (Armbian/mainline).
+- inject-image.sh now masks `display.service` via
+  `.config/system.d/display.service -> /dev/null` (ROADMAP Phase 7 item
+  closed); verify gate extended accordingly.
+- The offline deep-verification script was generalized and committed as
+  `scripts/ci/verify-image.sh <patched.img> <stock.img> [manifest.json]`.
+- Deferred tickets TECH-4/5/6 recorded (kpartx dead dep, root-owned
+  artifacts on local auto-compile, release-numbering after manual pruning).

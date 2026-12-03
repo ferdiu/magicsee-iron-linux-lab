@@ -41,6 +41,7 @@ if [ "$DRY_RUN" = "1" ]; then
   say "+ cp artifacts/dtb/iron-plus.dtb BOOT/amlogic/$DTB_NAME"
   say "+ sed uEnv.ini: dtb_name=/amlogic/$DTB_NAME (idempotent replace)"
   say "+ ./scripts/install-remote-config.sh <storage mount>"
+  say "+ mask display.service via .config/system.d symlink -> /dev/null"
   say "+ verify injected files, unmount, detach"
   exit 0
 fi
@@ -67,6 +68,12 @@ sed -i -E "s#^[[:space:]]*dtb_name=.*#dtb_name=/amlogic/$DTB_NAME#" "$IMG_BOOT_M
 # 3. Remote config into the storage partition.
 run "$ROOT/scripts/install-remote-config.sh" "$IMG_STORAGE_MNT" >/dev/null
 
+# 3b. Mask display.service (drives TM16xx front-panel displays the IRON+
+# does not have — confirmed from the stock Android DTB; the boot-time FAIL
+# is cosmetic). Same effect as `systemctl mask display.service` on the box.
+run mkdir -p "$IMG_STORAGE_MNT/.config/system.d"
+run ln -sf /dev/null "$IMG_STORAGE_MNT/.config/system.d/display.service"
+
 # 4. Verify everything landed (fail loudly otherwise).
 fail=0
 check() { if [ ! -e "$1" ]; then echo "VERIFY FAIL: missing $1" >&2; fail=1; fi; }
@@ -76,6 +83,7 @@ grep -q "^dtb_name=/amlogic/$DTB_NAME\$" "$IMG_BOOT_MNT/uEnv.ini" || { echo "VER
 check "$IMG_STORAGE_MNT/.config/rc_maps.cfg"
 check "$IMG_STORAGE_MNT/.config/rc_keymaps/magicsee-iron-plus.toml"
 check "$IMG_STORAGE_MNT/.kodi/userdata/keymaps/keyboard.xml"
+check "$IMG_STORAGE_MNT/.config/system.d/display.service"
 [ "$fail" = "0" ] || { echo "ERROR: injection verification failed" >&2; exit 1; }
 
 image_umount
