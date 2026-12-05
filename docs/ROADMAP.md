@@ -159,6 +159,17 @@ For DTB-only experimentation we do **not** need `make defconfig`. A prior attemp
       status helper (`artifacts/led-status/`) installed by the image CI:
       violet = online, blue = connecting, red = no connection.
 
+## Won't-fix hardware limitations
+
+- **Wake-on-LAN from power-off (S5):** not possible on this board —
+  PHY power is cut in S5 (link dies at poweroff), no RTL8211F PMEB/INT
+  line is wired to any wake-capable GPIO, and the stock Android DTB
+  disables WoL outright (`wol = <0>`). Additionally, mainline
+  stmmac/phylib arm WoL only on suspend, never on poweroff. No DTS or
+  driver change can fix this. Full analysis: experiment 019. IR remote
+  remains the intended wake mechanism; Magic Packet does wake from
+  *suspend*, but suspend-resume is unreliable (untracked).
+
 ## Known issues (non-blocking, not part of GPU/board-bring-up scope)
 
 - [x] `display.service` FAIL at boot: cosmetic — the IRON+ has no TM16xx
