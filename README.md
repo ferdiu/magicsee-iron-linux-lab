@@ -4,6 +4,14 @@
 
 A reproducible research/bring-up repository for running modern Linux/LibreELEC on the Magicsee IRON+ (Amlogic S912 / Meson GXM, 3 GiB RAM, 32 GiB-class eMMC, Gigabit Ethernet, QCA9377-family Wi-Fi/Bluetooth).
 
+> This is an independent, community-driven hardware research project.
+>
+> It is not affiliated with, endorsed by, or associated with
+> Magicsee, Amlogic, LibreELEC, CoreELEC, or their respective partners.
+>
+> All observations were collected from hardware owned
+> and operated by the author.
+
 ## Current state (2026-09-20, updated 2026-12-03)
 
 **2026-12-03 update:** the ready-to-flash image CI is fully validated
