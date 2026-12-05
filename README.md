@@ -1,6 +1,6 @@
 # Magicsee IRON+ Linux Lab
 
-> ⚠️ This repo is highly experimental: use it at your own risk ⚠️ I still haven't flashed anything to the eMMC and you shouldn't either.
+> This box runs LibreELEC from a microSD card in happy daily use, with everything documented here confirmed working on real hardware. I never flashed anything to the internal eMMC and neither should you: after the first boot from SD, the board keeps the SD card as its default boot device, so there is no need to risk the internal storage.
 
 A reproducible research/bring-up repository for running modern Linux/LibreELEC on the Magicsee IRON+ (Amlogic S912 / Meson GXM, 3 GiB RAM, 32 GiB-class eMMC, Gigabit Ethernet, QCA9377-family Wi-Fi/Bluetooth).
 
